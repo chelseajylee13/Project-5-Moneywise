@@ -1,0 +1,89 @@
+import type { PropsWithChildren, ReactNode } from "react";
+
+export const lessonSteps = ["Understand", "See an Example", "Interact", "Reflect"] as const;
+
+interface LessonLayoutProps extends PropsWithChildren {
+  readonly title: string;
+  readonly introduction: string;
+  readonly sources: readonly {
+    readonly title: string;
+    readonly url: string;
+  }[];
+  readonly reviewedDate: string;
+}
+
+export function LessonLayout({
+  title,
+  introduction,
+  sources,
+  reviewedDate,
+  children,
+}: LessonLayoutProps) {
+  return (
+    <article className="lesson-page" aria-labelledby="lesson-title">
+      <header className="lesson-hero">
+        <p className="eyebrow">Moneywise Academy · Interactive lesson</p>
+        <h1 id="lesson-title">{title}</h1>
+        <p className="lede">{introduction}</p>
+        <nav className="lesson-progress" aria-label="Lesson sections">
+          <ol>
+            {lessonSteps.map((step, index) => (
+              <li key={step}>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById(`lesson-step-${index + 1}`)?.scrollIntoView?.()}
+                >
+                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  {step}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </header>
+
+      {children}
+
+      <footer className="source-note">
+        <h2>Sources reviewed {reviewedDate}</h2>
+        <ul>
+          {sources.map((source) => (
+            <li key={source.url}><a href={source.url}>{source.title}</a></li>
+          ))}
+        </ul>
+      </footer>
+    </article>
+  );
+}
+
+interface LessonSectionProps extends PropsWithChildren {
+  readonly step: 1 | 2 | 3 | 4;
+  readonly title: string;
+  readonly className?: string;
+  readonly headingAside?: ReactNode;
+}
+
+export function LessonSection({
+  step,
+  title,
+  className = "",
+  headingAside,
+  children,
+}: LessonSectionProps) {
+  return (
+    <section
+      className={`lesson-section ${className}`.trim()}
+      id={`lesson-step-${step}`}
+      aria-labelledby={`lesson-step-${step}-title`}
+    >
+      <div className="lesson-section-heading">
+        <div>
+          <p className="step-label">{String(step).padStart(2, "0")} · {lessonSteps[step - 1]}</p>
+          <h2 id={`lesson-step-${step}-title`}>{title}</h2>
+        </div>
+        {headingAside}
+      </div>
+      {children}
+    </section>
+  );
+}

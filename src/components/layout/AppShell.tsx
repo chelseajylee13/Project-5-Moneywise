@@ -15,7 +15,7 @@ export function AppShell({ children }: PropsWithChildren) {
           <Link to={routePaths.academy}>Academy</Link>
         </nav>
       </header>
-      <main className="page-container">{children}</main>
+      <main className="page-container" tabIndex={-1}>{children}</main>
     </div>
   );
 }

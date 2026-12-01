@@ -22,7 +22,7 @@ What Users should be able to do and experience in the current version, tied to t
 
 Moneywise should help young adults ages 18–25, especially college students, recent graduates, and people beginning financial independence, reflect on how their assessment answers relate to four money-behavior dimensions, then move into practical financial education without judgment. The intended journey is:
 
-**Landing → 16-question assessment → Personality Results → Personalized Learning Recommendations → Academy → First Paycheck lesson → Reflection**
+**Landing → 20-question assessment → Personality Results → Personalized Learning Recommendations → Academy → interactive lessons → Reflection**
 
 Users may instead enter Moneywise Academy directly. The assessment personalizes suggested starting points but never restricts lesson access. The experience must not assume employment, income, access to benefits, prior knowledge, or investable money.
 
@@ -42,19 +42,21 @@ For each feature or behavior you are building, describe what it should do and wh
 
 ### Assessment — Approved contract; working wording implemented
 
-- Present exactly 16 questions covering four dimensions, with four questions per dimension.
+- Present exactly 20 questions covering four dimensions, with five questions per dimension.
 - Require one valid response per question before calculating a result; never silently substitute an answer.
 - Let Users review or change earlier answers before submitting.
 - Show progress in text as well as visually.
 - Support keyboard and touch input without relying on drag gestures.
 - Explain before submission that the activity is an original educational self-reflection framework, not a validated psychological test.
 - Explain that Users do not need a job, financial account, or previous financial experience and may answer hypothetical situations based on what feels most natural.
-- Use eight agreement questions and eight situational multiple-choice questions, with two of each format per dimension.
-- Agreement questions use Strongly disagree, Somewhat disagree, Not sure yet, Somewhat agree, and Strongly agree. `Not sure yet` is a valid answered state scored `0`; it is not equivalent to missing data.
-- Four non-anchor scenarios use four direct directional choices plus `Not sure yet` scored `0`. Four anchor scenarios use only `-2`, `-1`, `+1`, and `+2` choices so an exact tie always has a deterministic direction.
+- Use eight agreement questions followed by twelve situational multiple-choice questions. Each dimension has two agreement items and three scenarios distributed through the assessment.
+- Agreement questions use Strongly disagree, Disagree, Not sure, Agree, and Strongly agree. `Not sure` is a valid answered state scored `0`; it is not equivalent to missing data.
+- Q9–Q12 use five meaningful choices scored `-2`, `-1`, `0`, `+1`, and `+2`. Their midpoint is a balanced behavioral response, not uncertainty. Q13–Q20 use four directional choices scored `-2`, `-1`, `+1`, and `+2`.
+- Q13–Q16 remain the internally identified anchors. Q17–Q20 are equally weighted direct scenarios but are not anchors.
 - A missing response has no score and blocks submission until answered. Do not silently convert it to `0`.
 - Avoid language suggesting a correct or financially superior response. The internal anchor and reverse-score metadata must never be presented as a signal that one question is more important.
-- **Approved for Phase 2 implementation:** The working wording, interleaved ordering, and scoring metadata below are implemented. Small-scale usability testing is still required before treating the wording as final content.
+- Introduce Q1–Q8 with “Let's talk about your money habits” and Q9–Q20 with “Now, what would you do?” Remove repetitive per-question category headings.
+- **Approved November 16, 2026:** The revised conversational wording, interleaved dimensions, scoring metadata, ±10 range, existing anchor rule, and persistence migration below replace the 16-question Phase 2 assessment. Small-scale usability testing is still required before treating the wording as final content.
 
 ### Personality dimensions and scoring — Approved contract and interpretation bands
 
@@ -65,7 +67,7 @@ The four axes are:
 3. Planned (P) ↔ Flexible (F)
 4. Cautious (C) ↔ Exploratory (O)
 
-For every axis, the first listed pole is negative and the second is positive. A standard second-pole agreement item maps Strongly disagree, Somewhat disagree, Not sure yet, Somewhat agree, and Strongly agree to `-2`, `-1`, `0`, `+1`, and `+2`. A first-pole agreement item is explicitly marked `reverse: true`, multiplying that response value by `-1`. Scenario choices contain their direct signed contribution and are not reversed. Four values are summed, giving an integer raw total from `-8` to `+8`. Anchor items never receive `0`.
+For every axis, the first listed pole is negative and the second is positive. A standard second-pole agreement item maps Strongly disagree, Disagree, Not sure, Agree, and Strongly agree to `-2`, `-1`, `0`, `+1`, and `+2`. A first-pole agreement item is explicitly marked `reverse: true`, multiplying that response value by `-1`. Scenario choices contain their direct signed contribution and are not reversed. Five equally weighted values are summed, giving an integer raw total from `-10` to `+10`. Q13–Q16 anchors and Q17–Q20 forced-choice scenarios never receive `0`.
 
 - Negative total → first letter: S, A, P, or C.
 - Positive total → second letter: E, I, F, or O.
@@ -73,9 +75,9 @@ For every axis, the first listed pole is negative and the second is positive. A 
 
 The anchor breaks classification ties only. A zero raw total must still display as balanced, and the question must not appear more authoritative in the interface. The result explanation states that a direct preference response supplied the code letter when the overall answers were evenly split. The same answers always produce the same four-letter code. Tests must demonstrate that all 16 codes are reachable.
 
-**Approved interpretation bands:** absolute total `0` is balanced, `1–2` is nearly balanced, `3–5` is a moderate lean, and `6–8` is a stronger lean. Directional language describes response patterns, for example, “Your responses leaned toward analytical decision-making.” The interface states that preferences and habits may change.
+**Approved interpretation bands:** absolute total `0` is balanced, `1–2` is nearly balanced, `3–5` is a moderate lean, and `6–10` is a stronger lean. Directional language describes response patterns, for example, “Your responses leaned toward analytical decision-making.” The interface states that preferences and habits may change.
 
-The initial version does not display numerical percentages. Each dimension uses a clear visual position plus the primary qualitative labels balanced, nearly balanced, moderate lean, or stronger lean. Every visual has an equivalent text statement and does not imply probability, accuracy, fixed trait strength, scientific measurement, or prediction of financial outcomes. If two or more non-anchor answers on one dimension are `Not sure yet`, its explanation notes that the result is based on fewer directional responses and does not use stronger certainty language.
+The initial version does not display numerical percentages. Each dimension uses a visual position normalized to `-10…+10` plus the primary qualitative labels balanced, nearly balanced, moderate lean, or stronger lean. Every visual has an equivalent text statement and does not imply probability, accuracy, fixed trait strength, scientific measurement, or prediction of financial outcomes. If both agreement answers on one dimension are `Not sure`, its explanation notes that the result is based on fewer directional responses. A meaningful zero-valued scenario midpoint does not trigger that notice.
 
 #### Assessment questions — Approved working content
 
@@ -83,26 +85,30 @@ The IDs, axis, key direction, reverse-score status, and anchor status are intern
 
 | ID | Dimension | Format | Working prompt | Scoring | Anchor |
 | --- | --- | --- | --- | --- | --- |
-| SE1 | S/E | Agreement | Having money set aside usually feels more reassuring to me than spending it on something enjoyable right away. | S; reverse | No |
-| SE2 | S/E | Agreement | A meaningful experience can be worth saving a little less for a while. | E; standard | No |
-| SE3 | S/E | Scenario | An unexpected expense uses part of the money you had set aside for a weekend with friends. You can still afford to do something, but your cushion would be smaller. What feels most natural? | Direct | No |
-| SE4 | S/E | Scenario | You're on a trip with friends. The essentials are covered, and you have some extra money available. What feels most natural? | Direct | Yes |
-| AI1 | A/I | Agreement | Before making a money decision, I prefer comparing the numbers and available options. | A; reverse | No |
-| AI2 | A/I | Agreement | I can feel comfortable with a money choice before I can explain all the numbers behind it. | I; standard | No |
-| AI3 | A/I | Scenario | You're choosing between two phone plans. Both cover what you need, but their prices and features differ. How would you decide? | Direct | No |
-| AI4 | A/I | Scenario | You want to buy something you've considered for a while, but the reviews and trade-offs are mixed. What feels most natural? | Direct | Yes |
-| PF1 | P/F | Agreement | I like deciding in advance how I would use my money. | P; reverse | No |
-| PF2 | P/F | Agreement | I prefer leaving room to change a spending or saving plan when circumstances change. | F; standard | No |
-| PF3 | P/F | Scenario | Friends change the weekend plans at the last minute, and the new option costs a different amount. How would you respond? | Direct | No |
-| PF4 | P/F | Scenario | You receive some unexpected money with no immediate obligation attached. How would you handle it? | Direct | Yes |
-| CO1 | C/O | Agreement | When learning about money, I prefer starting with familiar options before considering unfamiliar ones. | C; reverse | No |
-| CO2 | C/O | Agreement | I enjoy learning how an unfamiliar financial tool or account works. | O; standard | No |
-| CO3 | C/O | Scenario | You hear about a financial account or tool you have not used before. What would you be most likely to do? | Direct | No |
-| CO4 | C/O | Scenario | A friend shows you a new way to organize money. Your current method works well enough. What feels most natural? | Direct | Yes |
+| SE1 | S/E | Agreement | I'd rather have extra money saved than spend it on something fun right away. | S; reverse | No |
+| AI1 | A/I | Agreement | Before spending money on something important, I like to compare prices and options. | A; reverse | No |
+| PF1 | P/F | Agreement | I like knowing ahead of time how much money I can spend and save. | P; reverse | No |
+| CO1 | C/O | Agreement | When something new could help me manage or grow my money, I'd rather wait and see how it works for others first. | C; reverse | No |
+| SE2 | S/E | Agreement | I'd be willing to save a little less for a month if it meant making a great memory. | E; standard | No |
+| AI2 | A/I | Agreement | When making a money decision, I sometimes trust my gut more than the numbers. | I; standard | No |
+| PF2 | P/F | Agreement | Even when I have a spending plan, I like having the freedom to change it. | F; standard | No |
+| CO2 | C/O | Agreement | I'm open to trying a new way to save or manage money if I see a benefit. | O; standard | No |
+| SE3 | S/E | Scenario | A weekend with friends conflicts with rebuilding savings after an unexpected expense. | Direct `-2…+2` | No |
+| AI3 | A/I | Scenario | Two phone plans have different prices and perks. | Direct `-2…+2` | No |
+| PF3 | P/F | Scenario | Friends change plans and the new activity costs more than expected. | Direct `-2…+2` | No |
+| CO3 | C/O | Scenario | A new savings app offers a feature the current bank does not. | Direct `-2…+2` | No |
+| SE4 | S/E | Scenario | Extra trip money could fund a fun group activity. | Direct forced choice | Yes |
+| AI4 | A/I | Scenario | Mixed headphone reviews conflict with personal preference. | Direct forced choice | Yes |
+| PF4 | P/F | Scenario | An unexpected $100 has no urgent use. | Direct forced choice | Yes |
+| CO4 | C/O | Scenario | A friend's new money-organizing method competes with a working current system. | Direct forced choice | Yes |
+| SE5 | S/E | Scenario | A valued concert ticket would slow a savings goal. | Direct forced choice | No |
+| AI5 | A/I | Scenario | Two part-time jobs differ in practical details and personal fit. | Direct forced choice | No |
+| PF5 | P/F | Scenario | A last-minute birthday dinner conflicts with a monthly going-out budget. | Direct forced choice | No |
+| CO5 | C/O | Scenario | A bank adds an automatic savings feature while the current setup works. | Direct forced choice | No |
 
-Scenario choices are stored with their exact User-facing labels in `src/content/assessment/questions.ts`. Every scenario has four directional choices mapped in order to `-2`, `-1`, `+1`, and `+2`; SE3, AI3, PF3, and CO3 also provide `Not sure yet` as `0`. Scenario values are direct contributions and are never reverse-scored. Agreement Q1 items are reverse-scored; agreement Q2 items are standard.
+Scenario choices are stored with their exact User-facing labels in `src/content/assessment/questions.ts`. Q9–Q12 have five meaningful choices mapped in order to `-2`, `-1`, `0`, `+1`, and `+2`; Q13–Q20 have four choices mapped to `-2`, `-1`, `+1`, and `+2`. Scenario values are direct contributions and are never reverse-scored. Agreement Q1 items are reverse-scored; agreement Q2 items are standard.
 
-These questions and their metadata are approved for the Phase 2 scoring implementation. Before the assessment is considered content-complete, test their reading level, double meanings, social desirability, scenario variety, and whether `Not sure yet` is understood as uncertainty rather than a neutral preference. Each scenario remains hypothetical and answerable without employment or financial-product experience.
+These questions and their metadata were approved for the November 16 assessment refinement. Before the assessment is considered content-final, test their reading level, double meanings, social desirability, scenario variety, and whether Users distinguish an agreement-item `Not sure` response from a scenario midpoint. Each scenario remains hypothetical and answerable without employment or financial-product experience.
 
 ### Sixteen personality types and families — Approved working matrix
 
@@ -182,7 +188,7 @@ The Phase 2 rules recommend First Paycheck when S/E or P/F has an absolute total
 
 ### Moneywise Academy — Approved
 
-The launch catalog contains:
+The current Academy catalog contains:
 
 1. Your First Paycheck & Employer Match
 2. Retirement Accounts Explained
@@ -209,12 +215,12 @@ The implemented fictional scenario uses `$3,000` monthly gross pay, `$450` illus
 - **Retirement Accounts Explained:** Compare traditional 401(k), Roth 401(k), traditional IRA, and Roth IRA through an approachable interactive matrix or sorting activity. Do not recommend one account as universally best.
 - **The Power of Compound Growth:** Adjust starting age, ending age, starting amount, monthly contribution, and hypothetical return. Separate contributions from hypothetical growth, label results as projections rather than promises, and explain that actual returns vary.
 
-### Privacy, persistence, and restart — Approved with provisional persistence
+### Privacy, persistence, and restart — Approved and implemented
 
 - Collect no accounts, credentials, income, balances, employer details, or other real personal financial data.
 - Allow assessment restart and lesson replay.
 - Core assessment and Academy browsing must work without local storage.
-- **Provisional:** If local progress saving is added, disclose what stays in the browser, provide a clear reset, validate stored data, and recover safely from missing or outdated values.
+- Assessment answers use one versioned, validated record. Restart provides a clear reset, and missing, outdated, malformed, or unavailable storage falls back safely to in-memory use.
 
 ### Shared accessibility and responsive checks — Approved
 
@@ -236,6 +242,48 @@ The implemented fictional scenario uses `$3,000` monthly gross pay, `$450` illus
 - Final automated evidence: `npm.cmd test` passed 7 test files and 107 tests; `npm.cmd run build` passed TypeScript validation and produced the Vite production bundle from 46 transformed modules.
 - Known limitation: assessment answers and the derived result are session-only. Refreshing or directly loading Results or Recommendations clears the active result and shows the documented recovery action. Persistence is deferred.
 - Verification boundary: no completed manual mobile/desktop visual test, physical touch-device test, browser Back/refresh usability test, screenshot comparison, screen-reader session, or participant usability test is recorded. Those checks, content review, and deployment remain outstanding; automated structure checks are not substitutes for them.
+
+## Phase 3 implementation status — November 13, 2026
+
+### Checkpoint 2 — Retirement Accounts Explained
+
+- Retirement Accounts Explained is available at `#/academy/retirement-accounts` from both the Academy catalog and recommendation cards.
+- The lesson uses the shared Understand → See an Example → Interact → Reflect frame, progress navigation, typography, spacing, source footer, and return navigation now shared with First Paycheck.
+- Three fictional scenarios cover a college student starting a first job, a recent graduate reviewing a workplace 401(k), and a young adult exploring an individually opened IRA. Selecting a scenario changes the context, learning focus, investigation questions, and text-labeled account emphasis.
+- The accessible table compares traditional 401(k), Roth 401(k), traditional IRA, and Roth IRA across opening context, contribution source, general tax timing, possible employer match, and investing. It contains no annual contribution limit, tax rate, or universal recommendation.
+- The content distinguishes account, contribution, employer contribution, and investment growth. It labels tax and eligibility explanations as high-level education rather than personal advice.
+- Scenario tabs use tab semantics, selected state, managed tab stops, and Left/Right/Home/End keyboard behavior. The complete table remains present regardless of selection and uses an “In focus” text label rather than color alone.
+- Automated evidence: 8 files and 111 tests pass, including scenario changes, keyboard tab behavior, all four account records, direct routing, and existing regressions. The production build passes with 49 transformed modules.
+- Manual responsive, enlarged-text, physical-device, screen-reader, and participant comprehension review remain outstanding.
+
+### Checkpoint 3 — The Power of Compound Growth
+
+- The Power of Compound Growth is available at `#/academy/compound-growth` from the Academy catalog, recommendations, and the Retirement Accounts lesson.
+- The pure domain calculator accepts starting balance, monthly contribution, whole years, and hypothetical annual return. It compounds monthly, adds contributions at month end, preserves precision between periods, and returns rounded ending balance, total contributed, modeled growth, and yearly records.
+- The interface provides four range controls that update a live result region, labeled contribution/growth bars, and an accessible yearly table immediately. Negative hypothetical returns are supported so the visualization does not imply guaranteed growth.
+- The lesson states that the constant return is a simplified educational assumption, excludes fees, taxes, and inflation, and does not predict performance.
+- Automated evidence covers a hand-calculated monthly case, zero return, zero contribution, negative return, invalid inputs, immediate screen updates, text equivalents, yearly rows, direct routing, and existing regressions. Ten files and 122 tests pass; the production build passes with 52 transformed modules.
+- Manual visual, enlarged-text, screen-reader, physical-device, and participant comprehension review remain outstanding.
+
+### Checkpoints 4–5 — Results, navigation, persistence, and accessibility
+
+- Results retain the shared data-driven personality structure and unchanged scoring output. The page gives the name priority over the four-letter code, displays strengths, blind spots, and existing growth suggestions, and states that the output is a self-reflection aid rather than a diagnostic or prediction.
+- Recommendations remain on a separate route and use the unchanged deterministic rules. Each card labels its explanation as “Why this may fit,” and navigation connects Results, Recommendations, the full Academy, and all lesson routes.
+- Assessment storage uses one versioned local record containing answers only. Question IDs and responses are validated against current structured question content before use. Results and recommendations are recalculated and never persisted as separate objects.
+- Malformed JSON, unknown questions, invalid option values, anchor-neutral values, incompatible versions, and blocked storage fall back to empty in-memory state. Reset removes the local record and current answers.
+- Assessment copy explains that saved responses remain in the current browser and are not sent to an account or server. Academy lessons work independently of storage.
+- Route changes transfer focus to the main landmark. Lesson progress buttons scroll without changing the hash route. Browser Back/Forward, direct lesson routes, unknown-route recovery, and all three Academy actions have automated coverage.
+- Final automated evidence is 11 files and 136 passing tests plus a successful 55-module production build. Real-browser visual, physical-device, touch, screen-reader, and participant testing remain manual.
+
+### November 16 assessment refinement — Approved and implemented
+
+- Expanded the assessment from 16 to 20 questions while retaining the four dimensions, all 16 personality codes, existing profiles, and recommendation rules.
+- Preserved Cautious/Exploratory as the public C/O labels. The revised C/O questions consistently contrast waiting for evidence or retaining a working approach with carefully exploring a potentially useful new option.
+- Preserved Q13–Q16 as the only anchor questions. Controlled fixtures demonstrate that both anchor directions resolve exact five-item zero totals for every dimension and that all 16 codes remain reachable.
+- Expanded the valid raw range to `-10…+10`, extended the stronger-lean band through `10`, and derived trait-marker placement from the current per-dimension maximum.
+- Upgraded local assessment persistence to schema v2. Legacy v1 data is removed rather than interpreted as a complete result, and current results remain derived from validated answers.
+- The Academy lessons, financial calculations, personality content, visual branding, and recommendation mappings are unchanged by this refinement.
+- Automated verification passed 12 files and 154 tests; the TypeScript/Vite production build passed with 55 transformed modules.
 
 ## Architecture
 
@@ -273,15 +321,14 @@ The planned layers are:
 What information the system keeps, where each piece lives, and how it moves and changes. Name the single source of truth for each important piece of state.
 
 - **Question definitions:** static typed content; the single source for prompt, dimension, direction, response mapping, reverse-score flag, and anchor flag.
-- **Current answers:** application assessment state; the only mutable source during an assessment. Missing is represented separately from the valid zero-scored `Not sure yet` response, and anchors cannot hold `0`.
+- **Current answers:** application assessment state; the only mutable source during an assessment. Missing is represented separately from a valid zero-scored answer. Agreement `Not sure` answers represent uncertainty; Q9–Q12 zeroes represent a meaningful midpoint; anchors cannot hold `0`.
 - **Dimension profile and personality code:** derived from current answers by the scoring function; never separately hand-edited.
 - **Personality name and profile copy:** one static record keyed by each of the 16 valid codes.
 - **Recommendation list:** derived from the trait profile and documented answer-pattern rules.
 - **Lesson catalog and factual sources:** static typed content with source IDs and review dates.
 - **Activity inputs:** lesson-screen state; calculation outputs are derived rather than independently stored.
 - **Navigation:** the URL hash is the source of the active route.
-- **Progress:** session state initially; optional validated local storage later. Saved data must not become the source for financial facts or calculation rules.
-
+- **Assessment progress:** versioned, validated local storage saves answers only. Results are derived from those answers.
 A lesson record contains its ID, title, summary, topic tags, estimated time, ordered sections, activity ID, reflection, source IDs, and factual review date. A source record contains publisher, title, URL, supported claims, access date, and whether it is time-sensitive.
 
 The assessment sources of truth live in `src/content/assessment/`, with pure validation and scoring in `src/domain/assessment/`. The scoring result contains each dimension's question IDs and text, selected answer labels, original values, reverse-scoring multiplier, scored contributions, total, qualitative band and explanation, assigned letter, neutral-response count, limited-response notice, anchor ID, and whether the anchor resolved an exact tie. Personality records are retrieved by the resulting four-letter code. Recommendation and paycheck rules are also pure domain functions; React components do not redefine them.
@@ -303,7 +350,7 @@ User answers a question
 → fictional inputs change
 → pure lesson calculation returns new outputs
 → interface explains what changed and why
-→ reflection records completion in session state
+→ reflection supports the User in noticing the modeled trade-off
 ```
 
 Invalid, incomplete, unknown-route, or unavailable-saved-state paths must return a clear recovery action rather than manufacturing data.
@@ -351,4 +398,8 @@ Consequential structural decisions, the alternatives considered, and why you cho
 - **November 9, 2026 — Explainable scoring payload:** Implemented assessment validation and scoring as pure TypeScript. Results retain raw responses and every scored contribution so the later Results screen can explain the calculation without recalculating or inventing values. Profile content remains separate from the scorer and React.
 - **November 9, 2026 — Mixed assessment formats:** Replaced the all-agreement assessment with eight agreement questions and eight approved scenarios. Scenario options map directly to signed contributions; only agreement Q1 items are reverse-scored. This preserves the `-8` to `+8` totals, all 16 codes, qualitative bands, and anchor tie rule while allowing User-facing answers to be conversational.
 - **November 9, 2026 — Session-only MVP state:** Assessment answers and the derived result remain in React session memory. A refreshed result URL shows a recovery action instead of manufacturing or persisting a result. Local storage remains deferred.
+- **November 13, 2026 — Versioned answer persistence:** Phase 3 replaced the session-only limitation with a versioned local answer record. Stored data is validated against current questions, results remain derived, reset clears the record, and invalid or unavailable storage recovers to memory-only operation.
+- **November 13, 2026 — Shared Academy structure:** All three lessons use one small layout and step-navigation component while retaining dedicated lesson screens and pure domain calculations. This creates consistent structure without a generic lesson-builder abstraction.
+- **November 16, 2026 — Twenty-question assessment:** Added one forced-choice scenario per dimension, retained the four existing anchors, expanded domain totals and trait visualization to ±10, and separated meaningful scenario midpoints from uncertain agreement responses. Cautious/Exploratory remains the public C/O label.
+- **November 16, 2026 — Persistence schema v2:** The changed question contract invalidates the 16-question saved-answer shape. The storage adapter removes the v1 key and validates only v2 question IDs and response options, preventing a legacy partial record from silently producing a revised result.
 - **Outstanding:** Usability-review the implemented question, profile, limited-response, near-balance, recommendation, and financial-explanation language; review the already documented recommendation thresholds after User testing; and review replacement or refinement of the provisional logo, typography, and design tokens before those presentation choices become final.

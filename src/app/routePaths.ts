@@ -6,6 +6,8 @@ export const routePaths = {
   recommendations: "/recommendations",
   academy: "/academy",
   firstPaycheck: "/academy/first-paycheck",
+  retirementAccounts: "/academy/retirement-accounts",
+  compoundGrowth: "/academy/compound-growth",
   reflection: "/academy/first-paycheck/reflection",
   notFound: "*",
 } as const;

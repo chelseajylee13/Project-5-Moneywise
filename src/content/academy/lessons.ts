@@ -1,4 +1,9 @@
-export type LessonId = "first-paycheck" | "retirement-accounts" | "compound-growth";
+import { routePaths } from "../../app/routePaths";
+
+export type LessonId =
+  | "first-paycheck"
+  | "retirement-accounts"
+  | "compound-growth";
 
 export interface LessonSummary {
   readonly id: LessonId;
@@ -6,7 +11,7 @@ export interface LessonSummary {
   readonly summary: string;
   readonly preview: string;
   readonly estimatedTime: string;
-  readonly status: "available" | "upcoming";
+  readonly path: string;
 }
 
 export const lessonCatalog: readonly LessonSummary[] = [
@@ -16,23 +21,23 @@ export const lessonCatalog: readonly LessonSummary[] = [
     summary: "See how gross pay, deductions, take-home pay, and a fictional 401(k) match connect.",
     preview: "Adjust a retirement contribution and watch the paycheck trade-offs update.",
     estimatedTime: "6 minutes",
-    status: "available",
+    path: routePaths.firstPaycheck,
   },
   {
     id: "retirement-accounts",
     title: "Retirement Accounts Explained",
     summary: "Compare workplace plans, traditional and Roth choices, and IRAs without the jargon.",
     preview: "Learn what changes between account types and which questions to ask.",
-    estimatedTime: "Coming in Phase 3",
-    status: "upcoming",
+    estimatedTime: "7 minutes",
+    path: routePaths.retirementAccounts,
   },
   {
     id: "compound-growth",
     title: "The Power of Compound Growth",
     summary: "Explore how time, contributions, and hypothetical returns can shape long-term growth.",
     preview: "Separate what you contribute from hypothetical investment growth.",
-    estimatedTime: "Coming in Phase 3",
-    status: "upcoming",
+    estimatedTime: "8 minutes",
+    path: routePaths.compoundGrowth,
   },
 ];
 

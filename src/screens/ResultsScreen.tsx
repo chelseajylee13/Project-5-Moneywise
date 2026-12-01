@@ -14,7 +14,7 @@ export function ResultsScreen() {
       <section className="empty-state">
         <p className="eyebrow">Result unavailable</p>
         <h1>Complete the assessment first.</h1>
-        <p>Your result is calculated only after all 16 responses are present.</p>
+        <p>Your result is calculated only after all 20 responses are present.</p>
         <Link className="button-link" to={routePaths.assessment}>Start assessment</Link>
       </section>
     );
@@ -23,11 +23,19 @@ export function ResultsScreen() {
   return (
     <section className="results-page" aria-labelledby="result-title">
       <header className="result-hero">
-        <p className="eyebrow">{result.personality.family.name}</p>
-        <p className="personality-code">{result.code}</p>
-        <h1 id="result-title">{result.personality.name}</h1>
-        <p className="lede">{result.personality.description}</p>
-        <p className="family-description">{result.personality.family.description}</p>
+        <div className="result-family">
+          <p className="eyebrow">Your Moneywise profile · {result.personality.family.name}</p>
+          <h1 id="result-title">{result.personality.name}</h1>
+          <p className="personality-code" aria-label={`Personality code ${result.code}`}>{result.code}</p>
+        </div>
+        <div className="result-summary">
+          <p className="lede">{result.personality.description}</p>
+          <p className="family-description">{result.personality.family.description}</p>
+          <p className="result-boundary">
+            This profile reflects your answers today. It is a self-reflection aid, not a diagnosis,
+            ability score, or prediction of financial success.
+          </p>
+        </div>
       </header>
 
       <div className="profile-grid">
@@ -38,6 +46,10 @@ export function ResultsScreen() {
         <article className="profile-panel lavender">
           <p className="eyebrow">Possible blind spots</p>
           <ul>{result.personality.blindSpots.map((item) => <li key={item}>{item}</li>)}</ul>
+        </article>
+        <article className="profile-panel">
+          <p className="eyebrow">Ways to stretch</p>
+          <ul>{result.personality.growthSuggestions.map((item) => <li key={item}>{item}</li>)}</ul>
         </article>
       </div>
 
@@ -105,7 +117,7 @@ export function ResultsScreen() {
           navigate(routePaths.assessment);
         }}
       >
-        Retake assessment
+        Restart and clear saved answers
       </button>
     </section>
   );

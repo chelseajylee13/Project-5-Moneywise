@@ -1,7 +1,13 @@
+import { Link } from "react-router-dom";
+
+import { useAssessment } from "../app/AssessmentContext";
+import { routePaths } from "../app/routePaths";
 import { LessonCard } from "../components/academy/LessonCard";
 import { lessonCatalog } from "../content/academy/lessons";
 
 export function AcademyScreen() {
+  const { result } = useAssessment();
+
   return (
     <section className="catalog-page" aria-labelledby="academy-title">
       <header className="section-heading">
@@ -12,8 +18,11 @@ export function AcademyScreen() {
         </p>
       </header>
       <div className="lesson-grid">
-        {lessonCatalog.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} />)}
+        {lessonCatalog.map((lesson) => (
+          <LessonCard key={lesson.id} lesson={lesson} />
+        ))}
       </div>
+      {result ? <Link className="text-link" to={routePaths.recommendations}>Return to my recommendations</Link> : null}
     </section>
   );
 }

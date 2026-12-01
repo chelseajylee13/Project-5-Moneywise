@@ -10,7 +10,7 @@ import type { ResponseValue } from "../domain/assessment";
 export function AssessmentScreen() {
   const { questionNumber } = useParams();
   const navigate = useNavigate();
-  const { answers, setAnswer } = useAssessment();
+  const { answers, answeredCount, resetAssessment, setAnswer } = useAssessment();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const index = Number(questionNumber) - 1;
 
@@ -26,6 +26,19 @@ export function AssessmentScreen() {
   const question = assessmentQuestions[index];
   const selectedValue = answers[question.id];
   const isLast = index === assessmentQuestions.length - 1;
+  const sectionIntroduction = index === 0
+    ? {
+        title: "Let's talk about your money habits.",
+        description:
+          "Everyone handles money a little differently. Tell us how you usually think about spending, saving, and making decisions. There are no right or wrong answers. Just choose what feels most like you.",
+      }
+    : index === 8
+      ? {
+          title: "Now, what would you do?",
+          description:
+            "Time for a few everyday situations. Imagine yourself in each one and pick what you'd most likely do—not what you think you should do.",
+        }
+      : null;
 
   function goNext() {
     if (selectedValue === undefined) {
@@ -47,6 +60,13 @@ export function AssessmentScreen() {
         </progress>
       </div>
       <h1 className="sr-only" id="assessment-heading">Moneywise personality assessment</h1>
+      {sectionIntroduction ? (
+        <div className="assessment-section-intro">
+          <p className="eyebrow">New section</p>
+          <h2>{sectionIntroduction.title}</h2>
+          <p>{sectionIntroduction.description}</p>
+        </div>
+      ) : null}
       <QuestionCard
         question={question}
         selectedValue={selectedValue}
@@ -68,6 +88,24 @@ export function AssessmentScreen() {
         <button className="button-primary" type="button" onClick={goNext}>
           {isLast ? "See my result" : "Next"}
         </button>
+      </div>
+      <div className="assessment-utility">
+        <p>
+          Your responses are saved only in this browser so a refresh does not erase your progress.
+          Moneywise does not send them to an account or server.
+        </p>
+        {answeredCount > 0 ? (
+          <button
+            className="text-button"
+            type="button"
+            onClick={() => {
+              resetAssessment();
+              navigate(routePaths.assessment, { replace: true });
+            }}
+          >
+            Restart and clear saved answers
+          </button>
+        ) : null}
       </div>
     </section>
   );

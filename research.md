@@ -26,25 +26,36 @@ The Developer approved the combined personality-assessment and Moneywise Academy
 
 - **Approved refinement following Studio director feedback:** Moneywise is an educational web application for young adults ages 18–25, especially college students, recent graduates, and people beginning to navigate financial independence.
 - **Approved:** Users are not assumed to have employment, income, investable money, or access to workplace retirement benefits.
-- **Approved:** The experience combines a 16-question self-reflection assessment, four response-based binary dimensions, 16 four-letter personality types, transparent lesson recommendations, and a three-lesson Academy.
+- **Approved:** The experience combines a 20-question self-reflection assessment, four response-based binary dimensions, 16 four-letter personality types, transparent lesson recommendations, and a three-lesson Academy.
 - **Approved:** The assessment is not scientifically validated, diagnostic, predictive of success, or a measure of financial ability. No personality, pole, or family is superior.
 - **Approved:** The application requests no account, income, balance, credential, or other sensitive financial information.
 
 ### Assessment and personalization inquiry
 
 - **Approved:** The four dimensions are Security-focused (S) versus Experience-focused (E), Analytical (A) versus Intuitive (I), Planned (P) versus Flexible (F), and Cautious (C) versus Exploratory (O). Selecting one letter from each axis creates all 16 possible codes.
-- **Approved and implemented:** Deterministic dimensional classification replaces nearest-prototype matching. Each dimension has two agreement questions and two scenarios. Agreement Q1 items are reverse-scored; agreement Q2 items are standard. Non-anchor scenarios map four directional choices directly to `-2`, `-1`, `+1`, and `+2` and add `Not sure yet` as `0`; anchor scenarios omit `0`. Negative totals indicate the first letter and positive totals indicate the second.
-- **Approved:** If a dimension's four-item total equals zero, the keyed sign of its anchor response selects the classification letter. The interface still describes the raw dimension as balanced and explains that a direct preference response supplied the code letter. The anchor is a deterministic implementation tiebreaker, not a more authoritative question and is not presented that way to Users.
-- **Provisional:** A raw absolute total of `0` is “balanced,” `1–2` is “nearly balanced,” `3–5` is a moderate lean, and `6–8` is a stronger lean. Wording and thresholds require usability review before implementation.
+- **Approved and implemented November 16, 2026:** Deterministic dimensional classification remains unchanged in purpose. Each dimension now has two agreement questions and three scenarios. Agreement Q1 items are reverse-scored; agreement Q2 items are standard. The first scenario uses five direct choices from `-2` through `+2`; the remaining two scenarios use `-2`, `-1`, `+1`, and `+2`. Negative totals indicate the first letter and positive totals indicate the second.
+- **Approved:** If a dimension's five-item total equals zero, the keyed sign of its existing Q13–Q16 anchor response selects the classification letter. The interface still describes the raw dimension as balanced and explains that a direct preference response supplied the code letter. The anchor is a deterministic implementation tiebreaker, not a more authoritative question and is not presented that way to Users.
+- **Approved:** A raw absolute total of `0` is “balanced,” `1–2` is “nearly balanced,” `3–5` is a moderate lean, and `6–10` is a stronger lean. Wording and thresholds still require direct usability review.
 - **Approved working direction:** Families use the first two letters (SA, SI, EA, EI), and the 16 working names in `spec.md` are approved. Descriptions, strengths, blind spots, and learning suggestions remain provisional content pending usability review.
 - **Approved:** The initial result uses qualitative labels and an accessible visual position rather than numerical percentages. It describes patterns in responses, not personality probabilities, fixed traits, scientific measurements, or predictions of financial outcomes.
 - **Approved:** Recommendations use dimension scores and meaningful response patterns, never the personality label alone. Each rule explains why a lesson may be useful, and every lesson remains available to every User.
 - **Approved working names:** SAPC is The Method Maker and SAFO is The Refiner. The other 14 names remain the approved working direction.
-- **Outstanding:** Usability-test the approved working questions for social-desirability bias, reading level, scenario variety, and how Users interpret `Not sure yet`. In particular, review whether security-oriented scenario choices sound more responsible than experience-oriented choices. Review every profile for distinctiveness, tone, and consistency with its code.
+- **Outstanding:** Usability-test the approved working questions for social-desirability bias, reading level, scenario variety, and how Users interpret the agreement-item `Not sure` response. In particular, review whether security-oriented scenario choices sound more responsible than experience-oriented choices. Review every profile for distinctiveness, tone, and consistency with its code.
+
+### November 16 assessment refinement research review
+
+- **Developer decision:** Retain Cautious/Exploratory as the public C/O labels. The five C/O questions use different contexts—general openness, a new app/provider, a friend's organizing method, and a new feature within an existing bank—to reduce repetition while preserving the shared wait-and-observe versus investigate-and-try preference.
+- **Overlap review:** S/E scenarios consistently frame preserving savings against a valued experience; A/I scenarios frame detailed comparison against personal fit or instinct; P/F scenarios frame adherence to an existing plan against adjustment; C/O scenarios frame a working familiar approach against careful exploration. Some everyday situations naturally contain more than one consideration, but answer wording keeps the scored contrast tied to the assigned dimension.
+- **Neutrality review:** Removed the claim that Q20's new feature could reach goals “faster,” because that implied the exploratory response was beneficial. Directional options avoid moral labels such as responsible, smart, careless, or bad. References to affordability and legitimacy preserve realistic safeguards without assigning extra score weight.
+- **CFPB evidence reviewed November 16, 2026:** The CFPB financial well-being framework distinguishes financial security from freedom of choice and enjoyment of life. This supports using everyday security/experience trade-offs as educational reflection topics, but the validated CFPB scale does not validate Moneywise's types or scoring.
+- **OECD/INFE evidence reviewed November 16, 2026:** The 2026 toolkit measures financial knowledge, behavior, attitudes, inclusion, resilience, and well-being among adults. This supports using concrete planning, comparison, and product-use situations as conceptual references, not copying its instrument or claiming equivalence.
+- **Dew and Xiao evidence reviewed November 16, 2026:** The Financial Management Behavior Scale covers multiple observable financial-management behaviors. It supports behaviorally specific wording, but Moneywise remains an original non-psychometric self-reflection framework.
+- **Remaining evidence need:** First-time Users ages 18–25 must still test comprehension, perceived neutrality, answer distinctiveness, completion time, and whether Q12 and Q20 feel sufficiently different in context.
+- **Implementation evidence November 16, 2026:** Automated tests verify the 20-question structure, all 16 codes, both anchor directions, ±10 range, visual endpoints, v1-to-v2 storage incompatibility, full journey, and recommendation regressions. `npm.cmd test` passed 12 files and 154 tests; `npm.cmd run build` passed with 55 transformed modules.
 
 ### Academy and financial-content inquiry
 
-- **Approved:** The launch lessons are Your First Paycheck & Employer Match, Retirement Accounts Explained, and The Power of Compound Growth.
+- **Approved current catalog:** Your First Paycheck & Employer Match; Retirement Accounts Explained; and The Power of Compound Growth.
 - **Approved:** Each lesson follows **Understand → See an Example → Interact → Reflect** and uses predefined, source-verified content and deterministic calculations.
 - **Approved:** Phase 2 fully implements only the First Paycheck lesson. The other two follow after the core journey works.
 - **Evidence:** IRS guidance describes a 401(k) as a workplace-plan feature that permits employee wage deferrals and may include employer contributions. Eligibility, available features, vesting, and matching depend on the employer's plan; therefore, the lesson must label its scenario and match formula as fictional assumptions.
@@ -59,9 +70,9 @@ The Developer approved the combined personality-assessment and Moneywise Academy
 - **Approved:** React, TypeScript, Vite, CSS, hash-based routing, and GitHub Pages. No backend, accounts, paid APIs, or runtime generative AI.
 - **Approved:** Dimension scoring, letter classification, recommendations, and financial calculations remain pure TypeScript domain functions separate from React components and lesson prose.
 - **Approved:** Lesson content and source references are structured data so factual claims can be reviewed without rewriting interface code.
-- **Provisional:** Local storage may save non-sensitive progress after the core flow is stable. The experience must work without saved progress.
 - **Selected November 9, 2026:** React Router provides hash-based routes, browser history behavior, and unknown-route recovery without custom navigation code. Vitest uses the Vite configuration and TypeScript source directly; Testing Library and jsdom support behavior-focused component tests in a browser-like environment.
 - **Implemented November 9, 2026:** Assessment answers remain in session-only React state for the MVP. Scores, recommendations, and paycheck outputs are derived rather than stored. This avoids stale or private persistence while keeping browser navigation within the active session.
+- **Implemented November 13, 2026:** Phase 3 saves only a versioned map of assessment answers in local browser storage. Stored keys and values are checked against the current question records; results and recommendations remain derived. Invalid, incompatible, or blocked storage falls back to empty in-memory state, and reset clears saved answers.
 
 ### Phase 2 final verification — November 9, 2026
 
@@ -72,6 +83,22 @@ The Developer approved the combined personality-assessment and Moneywise Academy
 - **Final command evidence:** `npm.cmd test` passed 7 files and 107 tests; `npm.cmd run build` completed TypeScript validation and a Vite production build with 46 transformed modules.
 - **Known limitations:** Results and answers live only in React memory, so refreshing or directly opening a result or recommendation URL loses the active result and presents a recovery action. No completed manual mobile or desktop visual review, touch-device test, browser Back/refresh usability test, screenshot comparison, screen-reader session, or participant usability study is recorded. Assessment wording, personality and recommendation tone, the provisional logo, and financial explanation still require direct Developer and User review. GitHub Pages deployment remains unauthorized and untested.
 
+### Phase 3 Retirement Accounts review — November 13, 2026
+
+- **Developer-approved interaction:** Three fictional young-adult scenarios use tabs paired with one accessible comparison table. Selection changes the scenario explanation, investigation questions, and text-labeled relevant rows; it does not prescribe an account choice.
+- **Verified IRS evidence:** The current IRS 401(k) overview supports employer-sponsored payroll deferrals, traditional and designated Roth tax treatment, optional employer contributions, and plan-specific matching. The IRS traditional/Roth IRA page supports individual IRA contribution eligibility, conditional traditional deductions, nondeductible Roth contributions, and general withdrawal tax distinctions.
+- **Verified Investor.gov evidence:** Its IRA guidance describes IRAs as accounts an individual can open through a provider with investment choices. This supports the lesson's distinction between opening or contributing to an account and selecting investments within it.
+- **Accuracy boundary:** The lesson omits annual contribution limits, tax rates, personalized eligibility answers, and claims that one account is best. Tax language remains deliberately general because deductions, qualified distributions, plan features, and eligibility depend on current law and individual circumstances.
+- **Implementation evidence:** Retirement Accounts Explained is routed and available. Automated tests verify four account entries, all four lesson stages, scenario-dependent content, account emphasis, keyboard tab changes, and direct routing. On November 13, `npm.cmd test` passed 8 files and 111 tests and the production build passed with 49 transformed modules.
+
+### Phase 3 Compound Growth review — November 13, 2026
+
+- **Developer-approved model:** Starting balance, end-of-month monthly contributions, whole years, and a hypothetical annual return use monthly compounding. The annual rate is divided by 12; growth is applied before each month's contribution.
+- **Verified Investor.gov evidence:** The current compound-interest calculator uses initial investment, monthly contribution, length of time, estimated annual interest rate, and compounding frequency. Investor.gov's risk guidance states that investments involve uncertainty and potential loss.
+- **Model boundary:** Moneywise uses a constant monthly rate for education, not a sequence of real returns. It excludes fees, taxes, and inflation; permits negative hypothetical returns; separates contributions from modeled growth; and says explicitly that the result is not a prediction or guarantee.
+- **Mathematical evidence:** A one-year `$1,000` start, `$100` end-of-month contribution, and 12% nominal annual return produces `$2,395.08`: `$2,200.00` contributed and `$195.08` modeled growth. Zero-return and loss cases also pass.
+- **Implementation evidence:** The simulator, text-labeled visual, yearly table, routes, and sources are implemented. On November 13, `npm.cmd test` passed 10 files and 122 tests and `npm.cmd run build` passed with 52 transformed modules.
+
 ## Scope
 
 ### Stretch goals
@@ -81,7 +108,7 @@ Keep the current stretch goals in priority order, starting from your approved pi
 1. Budgeting and emergency-savings lessons.
 2. Credit cards, credit scores, and debt lesson.
 3. Investing risk and diversification lesson.
-4. Optional local progress persistence.
+4. **Completed in Phase 3:** Versioned local assessment-answer persistence and recovery.
 5. Additional scenario variants, geometric illustrations, and motion polish.
 6. Extra assessment questions, family-specific layouts, or type-specific illustrations beyond the shared results structure.
 
@@ -108,15 +135,16 @@ Reviewed November 2, 2026. These government sources are currently used as factua
 
 ### Financial education references
 
+- **Consumer Financial Protection Bureau, “Financial well-being: The goal of financial education.”** https://www.consumerfinance.gov/data-research/research-reports/financial-well-being/ — Rechecked November 16, 2026. Supports the conceptual distinction between financial security and freedom of choice. Moneywise does not reproduce the CFPB scale or claim equivalent validation.
+- **OECD/INFE, “Toolkit for Measuring Financial Literacy, Inclusion and Well-Being 2026.”** https://doi.org/10.1787/92f2d439-en — Reviewed November 16, 2026. Supports research-informed attention to financial behavior, attitudes, inclusion, resilience, and well-being. Moneywise is not an OECD instrument.
+- **Jeffery Dew and Jing Jian Xiao, “The Financial Management Behavior Scale: Development and Validation” (2011).** https://www.afcpe.org/news-and-publications/journal-of-financial-counseling-and-planning/volume-22-1/the-financial-management-behavior-scale-development-and-validation/ — Reviewed November 16, 2026. Supports behaviorally specific financial-management questions. No Moneywise personality type is derived from or validated by this scale.
+
 - **Internal Revenue Service, “401(k) plans.”** https://www.irs.gov/retirement-plans/401k-plans — Supports the basic definition of a 401(k), wage deferrals, employer contributions, and traditional versus designated Roth treatment.
 - **Internal Revenue Service, “Retirement topics — Designated Roth account.”** https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-designated-roth-account — Supports workplace Roth account structure and tax-treatment distinctions. Annual figures on this or any page require a current-year check before use.
 - **Internal Revenue Service, “Ten differences between a Roth IRA and a designated Roth account.”** https://www.irs.gov/retirement-plans/ten-differences-between-a-roth-ira-and-a-designated-roth-account — Supports the account comparison and prevents conflating Roth IRAs with Roth workplace accounts.
 - **Internal Revenue Service, “Traditional and Roth IRAs.”** https://www.irs.gov/retirement-plans/traditional-and-roth-iras — Supports introductory IRA distinctions and links to current eligibility and contribution guidance.
 - **U.S. Securities and Exchange Commission, Investor.gov, “Introduction to Investing.”** https://www.investor.gov/introduction-investing — Supports plain-language explanations of saving, investing, compound growth, risk, asset allocation, and diversification.
 - **U.S. Securities and Exchange Commission, Investor.gov, “Compound Interest Calculator.”** https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator — Reference for the inputs and educational framing of compound-growth calculations; Moneywise will implement and test its own deterministic calculator rather than embed or copy this tool.
-- **Consumer Financial Protection Bureau, “Your Money, Your Goals toolkit.”** https://www.consumerfinance.gov/consumer-tools/educator-tool/your-money-your-goals/toolkit/ — Supports activity-based treatment of income, spending, cash flow, saving, debt, and credit.
-- **Consumer Financial Protection Bureau, “An essential guide to building an emergency fund.”** https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/ — Supports future emergency-savings content; currently a stretch-goal reference.
-- **Federal Deposit Insurance Corporation, “Money Smart for Young Adults.”** https://www.fdic.gov/consumer-resource-center/money-smart-young-adults — Supports the target audience, practical scenario format, and topic selection around income, spending, saving, and credit.
 - **Consumer Financial Protection Bureau, “How to read a pay stub.”** https://files.consumerfinance.gov/f/documents/cfpb_building_block_activities_how-to-read-pay-stub_handout.pdf — Reviewed November 9, 2026. Supports the lesson definitions of gross income, deductions, and net or take-home pay.
 - **Internal Revenue Service, “401(k) plan overview.”** https://www.irs.gov/retirement-plans/plan-sponsor/401k-plan-overview — Rechecked November 9, 2026. Supports payroll deferrals, optional employer matching, and plan-specific vesting.
 - **Internal Revenue Service, “Matching contributions help you save more for retirement.”** https://www.irs.gov/retirement-plans/matching-contributions-help-you-save-more-for-retirement — Reviewed November 9, 2026. Supports the explanation that matching formulas depend on plan terms and illustrates a capped percentage match. Moneywise uses its own clearly fictional formula.

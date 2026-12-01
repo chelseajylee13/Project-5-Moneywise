@@ -8,6 +8,7 @@ import {
 import { dimensionDefinitions } from "./dimensions";
 import {
   AssessmentValidationError,
+  getMaximumDimensionTotal,
   getQualitativeInterpretation,
   scoreAssessment,
   validateAssessmentAnswers,
@@ -58,24 +59,40 @@ function answersWithTie(
     (question) => question.format === "agreement" && !question.reverse,
   );
   const neutralScenario = questions.find(
-    (question) => question.format === "scenario" && !question.anchor,
+    (question) =>
+      question.format === "scenario" &&
+      question.responseOptions.some((option) => option.value === 0),
   );
   const anchorQuestion = questions.find((question) => question.anchor);
+  const newForcedScenario = questions.find(
+    (question) =>
+      question.format === "scenario" &&
+      !question.anchor &&
+      !question.responseOptions.some((option) => option.value === 0),
+  );
 
-  if (!reverseQuestion || !standardQuestion || !neutralScenario || !anchorQuestion) {
+  if (
+    !reverseQuestion ||
+    !standardQuestion ||
+    !neutralScenario ||
+    !anchorQuestion ||
+    !newForcedScenario
+  ) {
     throw new Error(`Unexpected question structure for ${dimension}.`);
   }
 
   if (anchorDirection === "first") {
     answers[reverseQuestion.id] = -2; // +2 after reverse scoring
-    answers[standardQuestion.id] = -1;
+    answers[standardQuestion.id] = -2;
     answers[neutralScenario.id] = 0;
     answers[anchorQuestion.id] = -1;
+    answers[newForcedScenario.id] = 1;
   } else {
     answers[reverseQuestion.id] = 2; // -2 after reverse scoring
-    answers[standardQuestion.id] = 1;
+    answers[standardQuestion.id] = 2;
     answers[neutralScenario.id] = 0;
     answers[anchorQuestion.id] = 1;
+    answers[newForcedScenario.id] = -1;
   }
 
   return answers;
@@ -110,7 +127,7 @@ describe("scoreAssessment", () => {
     const result = scoreAssessment(answersForCode("SAPC"));
 
     expect(Object.values(result.dimensions).map((dimension) => dimension.total)).toEqual([
-      -8, -8, -8, -8,
+      -10, -10, -10, -10,
     ]);
   });
 
@@ -118,7 +135,7 @@ describe("scoreAssessment", () => {
     const result = scoreAssessment(answersForCode("EIFO"));
 
     expect(Object.values(result.dimensions).map((dimension) => dimension.total)).toEqual([
-      8, 8, 8, 8,
+      10, 10, 10, 10,
     ]);
   });
 
@@ -209,7 +226,7 @@ describe("scoreAssessment", () => {
       scoreAssessment({});
     } catch (error) {
       expect(error).toBeInstanceOf(AssessmentValidationError);
-      expect((error as AssessmentValidationError).issues).toHaveLength(16);
+      expect((error as AssessmentValidationError).issues).toHaveLength(20);
     }
   });
 
@@ -242,7 +259,7 @@ describe("scoreAssessment", () => {
         scoredContribution: -2,
         reverseScored: false,
         scoringMultiplier: 1,
-        selectedAnswer: "Rebuild my cushion and skip the weekend extra.",
+        selectedAnswer: "Skip the trip and rebuild my savings.",
       }),
     );
   });
@@ -264,14 +281,29 @@ describe("scoreAssessment", () => {
     expect(notice.explanation).toContain("based on fewer directional answers");
   });
 
+  it.each(dimensionIds)("does not describe a meaningful midpoint scenario as uncertain for %s", (dimension) => {
+    const answers = answersForCode("SAPC");
+    const midpointScenario = assessmentQuestions.find(
+      (question) =>
+        question.dimension === dimension &&
+        question.format === "scenario" &&
+        question.responseOptions.some((option) => option.value === 0),
+    );
+
+    if (!midpointScenario) throw new Error(`Missing midpoint scenario for ${dimension}.`);
+    answers[midpointScenario.id] = 0;
+
+    expect(scoreAssessment(answers).dimensions[dimension].limitedResponse.neutralResponseCount).toBe(0);
+  });
+
   it("returns all explainability fields for every dimension", () => {
     const result = scoreAssessment(answersForCode("SAFO"));
 
     for (const dimension of dimensionIds) {
       const score = result.dimensions[dimension];
 
-      expect(score.questionIds).toHaveLength(4);
-      expect(score.contributions).toHaveLength(4);
+      expect(score.questionIds).toHaveLength(5);
+      expect(score.contributions).toHaveLength(5);
       expect(score.anchorQuestionId).toBe(`${dimension}4`);
       expect(score.contributions).toEqual(
         expect.arrayContaining([
@@ -299,6 +331,8 @@ describe("scoreAssessment", () => {
 
 describe("qualitative interpretation bands", () => {
   it.each([
+    [-10, "stronger-lean", "Stronger lean"],
+    [-9, "stronger-lean", "Stronger lean"],
     [-8, "stronger-lean", "Stronger lean"],
     [-6, "stronger-lean", "Stronger lean"],
     [-5, "moderate-lean", "Moderate lean"],
@@ -312,13 +346,19 @@ describe("qualitative interpretation bands", () => {
     [5, "moderate-lean", "Moderate lean"],
     [6, "stronger-lean", "Stronger lean"],
     [8, "stronger-lean", "Stronger lean"],
+    [9, "stronger-lean", "Stronger lean"],
+    [10, "stronger-lean", "Stronger lean"],
   ] as const)("maps total %i to %s", (total, band, label) => {
     expect(getQualitativeInterpretation(total, "SE")).toEqual(
       expect.objectContaining({ band, label }),
     );
   });
 
-  it.each([-9, 9, 1.5])("rejects out-of-contract total %s", (total) => {
+  it.each([-11, 11, 1.5])("rejects out-of-contract total %s", (total) => {
     expect(() => getQualitativeInterpretation(total, "SE")).toThrow(RangeError);
+  });
+
+  it.each(dimensionIds)("derives the ±10 score range from the five %s questions", (dimension) => {
+    expect(getMaximumDimensionTotal(dimension)).toBe(10);
   });
 });

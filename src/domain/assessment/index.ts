@@ -1,6 +1,7 @@
 export { dimensionDefinitions } from "./dimensions";
 export {
   AssessmentValidationError,
+  getMaximumDimensionTotal,
   getQualitativeInterpretation,
   scoreAssessment,
   validateAssessmentAnswers,

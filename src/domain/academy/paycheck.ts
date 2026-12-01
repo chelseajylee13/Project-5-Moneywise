@@ -1,3 +1,7 @@
+function roundCurrency(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
 export interface PaycheckAssumptions {
   readonly monthlyGrossPay: number;
   readonly illustrativeWithholding: number;
@@ -21,10 +25,6 @@ export const paycheckAssumptions: PaycheckAssumptions = {
   employerMatchRate: 0.5,
   employerMatchLimitPercent: 6,
 };
-
-function roundCurrency(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
 
 export function calculatePaycheck(
   employeeContributionPercent: number,

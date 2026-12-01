@@ -38,7 +38,10 @@ export function RecommendationsScreen() {
           />
         ))}
       </div>
-      <Link className="text-link" to={routePaths.academy}>Browse the full Academy</Link>
+      <div className="action-row">
+        <Link className="button-link" to={routePaths.academy}>Browse the full Academy</Link>
+        <Link className="text-link" to={routePaths.results}>Return to my profile</Link>
+      </div>
     </section>
   );
 }
