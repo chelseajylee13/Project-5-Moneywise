@@ -1,22 +1,47 @@
-# Moneywise Git commit log
-
-Generated November 9, 2026 after the Phase 2 implementation commit. Entries are newest first and include commit IDs, dates, and complete commit messages. Source-code diffs are intentionally excluded.
-
-commit da56a04f7dd3e3e5dcc0133e1be349207d4c428e
-Date: 2026-11-09T22:28:07-06:00
-
-    Complete Phase 2 Moneywise MVP
-
-    Implement the explainable 16-type assessment journey, deterministic recommendations, Academy catalog, and First Paycheck lesson. Add automated verification, milestone documentation, repository exclusions, and the Phase 2 development transcript.
-
-commit a851109c640cb341788e048f96b6cfb84b69c44c
-Date: 2026-11-02T15:01:37-06:00
-
-    Complete Phase 1 Moneywise pitch and project planning
+﻿Moneywise Phase 3 reconstruction commit log
+Generated from actual Git history after reconstruction commit 3401e58.
+The later commit that adds this file cannot list its own SHA in this committed version because that SHA does not exist until the commit is created.
 
 commit 2903373445a6c0d34c09f1291bef5536a57aabe6
-Date: 2026-11-02T13:56:19-06:00
+AuthorDate: 2026-11-02T13:56:19-06:00
+CommitDate: 2026-11-02T13:56:19-06:00
 
-    Initialize Project 5 template
+Initialize Project 5 template
 
-Note: The separate commit that records this regenerated file cannot include its own commit ID inside the same version of the file because that ID does not exist until the commit is created.
+---
+commit a851109c640cb341788e048f96b6cfb84b69c44c
+AuthorDate: 2026-11-02T15:01:37-06:00
+CommitDate: 2026-11-02T15:01:37-06:00
+
+Complete Phase 1 Moneywise pitch and project planning
+
+---
+commit da56a04f7dd3e3e5dcc0133e1be349207d4c428e
+AuthorDate: 2026-11-09T22:28:07-06:00
+CommitDate: 2026-11-09T22:28:07-06:00
+
+Complete Phase 2 Moneywise MVP
+
+Implement the explainable 16-type assessment journey, deterministic recommendations, Academy catalog, and First Paycheck lesson. Add automated verification, milestone documentation, repository exclusions, and the Phase 2 development transcript.
+
+---
+commit 095987a7f69c3880acaed7b8de34e900498bcb71
+AuthorDate: 2026-11-09T22:29:03-06:00
+CommitDate: 2026-11-09T22:29:03-06:00
+
+Update Phase 2 commit log
+
+Record the Phase 2 implementation commit ID, date, and full message for the November 9 submission snapshot.
+
+---
+commit 3401e5864f421cf5c431eb514b8dd4984e35ecb4
+AuthorDate: 2026-11-30T22:12:32-06:00
+CommitDate: 2026-11-30T22:12:32-06:00
+
+Reconstruct Phase 3 Moneywise milestone from surviving development records
+
+Phase 3 was due November 16, 2026. This reconstruction was created after the deadline because the original historical Git tree was unavailable.
+
+This commit contains the evidence-supported Phase 3 functionality. Phase 4 and Phase 5 functionality was intentionally excluded.
+
+---

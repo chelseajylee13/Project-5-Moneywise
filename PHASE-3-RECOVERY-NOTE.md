@@ -63,4 +63,4 @@ The complete Phase 1 and Phase 2 transcripts remain in `transcripts/`. No comple
 
 The 158-test count is four higher than the historical 154-test record. Surviving later test refinements that still exercise Phase 3 behavior were retained; tests were not removed merely to reproduce the old count.
 
-No author or committer dates have been changed. No reconstruction commit existed when this note was prepared.
+No author or committer dates have been changed. The reconstruction commit is included in `commit-log.txt`. The subsequent commit that adds the log cannot list its own SHA inside that same committed file because its SHA does not exist until the commit is created.
