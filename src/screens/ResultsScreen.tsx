@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAssessment } from "../app/AssessmentContext";
 import { routePaths } from "../app/routePaths";
 import { TraitScale } from "../components/results/TraitScale";
+import { personalityImages } from "../components/results/personalityImages";
 import { dimensionIds } from "../domain/assessment";
 
 export function ResultsScreen() {
@@ -23,11 +24,27 @@ export function ResultsScreen() {
   return (
     <section className="results-page" aria-labelledby="result-title">
       <header className="result-hero">
-        <p className="eyebrow">{result.personality.family.name}</p>
-        <p className="personality-code">{result.code}</p>
-        <h1 id="result-title">{result.personality.name}</h1>
-        <p className="lede">{result.personality.description}</p>
-        <p className="family-description">{result.personality.family.description}</p>
+        <div className="result-family">
+          <p className="eyebrow">Your Moneywise profile · {result.personality.family.name}</p>
+          <h1 id="result-title">{result.personality.name}</h1>
+        </div>
+        <div className="result-character">
+          <img
+            src={personalityImages[result.code]}
+            alt={`3D illustration of ${result.personality.name}, Moneywise personality ${result.code}.`}
+            decoding="async"
+            fetchPriority="high"
+          />
+          <p className="personality-code" aria-label={`Personality code ${result.code}`}>{result.code}</p>
+        </div>
+        <div className="result-summary">
+          <p className="lede">{result.personality.description}</p>
+          <p className="family-description">{result.personality.family.description}</p>
+          <p className="result-boundary">
+            This profile reflects your answers today. It is a self-reflection aid, not a diagnosis,
+            ability score, or prediction of financial success.
+          </p>
+        </div>
       </header>
 
       <div className="profile-grid">
@@ -38,6 +55,10 @@ export function ResultsScreen() {
         <article className="profile-panel lavender">
           <p className="eyebrow">Possible blind spots</p>
           <ul>{result.personality.blindSpots.map((item) => <li key={item}>{item}</li>)}</ul>
+        </article>
+        <article className="profile-panel">
+          <p className="eyebrow">Ways to stretch</p>
+          <ul>{result.personality.growthSuggestions.map((item) => <li key={item}>{item}</li>)}</ul>
         </article>
       </div>
 
@@ -105,7 +126,7 @@ export function ResultsScreen() {
           navigate(routePaths.assessment);
         }}
       >
-        Retake assessment
+        Restart and clear saved answers
       </button>
     </section>
   );

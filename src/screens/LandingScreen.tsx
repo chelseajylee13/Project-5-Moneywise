@@ -9,7 +9,7 @@ export function LandingScreen() {
         <p className="eyebrow">Money habits, made understandable</p>
         <h1 id="landing-title">Meet the way you think about money.</h1>
         <p className="lede">
-          Explore 16 everyday choices, discover your Moneywise personality, and get a learning
+          Explore 20 everyday choices, discover your Moneywise personality, and get a learning
           path built from your actual responses.
         </p>
         <div className="action-row">

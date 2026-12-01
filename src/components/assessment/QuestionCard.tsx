@@ -16,9 +16,6 @@ export function QuestionCard({
   return (
     <fieldset className="question-card" aria-describedby={errorMessage ? "question-error" : undefined}>
       <legend>
-        <span className="question-kind">
-          {question.format === "scenario" ? "Imagine this" : "What feels like you?"}
-        </span>
         {question.text}
       </legend>
       <div className="response-list">

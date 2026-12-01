@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 
 import { useAssessment } from "../app/AssessmentContext";
+import { useAcademyProgress } from "../app/AcademyProgressContext";
 import { routePaths } from "../app/routePaths";
 import { LessonCard } from "../components/academy/LessonCard";
 import { recommendLessons } from "../domain/recommendations/recommendLessons";
 
 export function RecommendationsScreen() {
   const { result } = useAssessment();
+  const { completedLessonIds } = useAcademyProgress();
 
   if (!result) {
     return (
@@ -35,10 +37,14 @@ export function RecommendationsScreen() {
             key={recommendation.lesson.id}
             lesson={recommendation.lesson}
             recommendation={recommendation}
+            completed={completedLessonIds.has(recommendation.lesson.id)}
           />
         ))}
       </div>
-      <Link className="text-link" to={routePaths.academy}>Browse the full Academy</Link>
+      <div className="action-row">
+        <Link className="button-link" to={routePaths.academy}>Browse the full Academy</Link>
+        <Link className="text-link" to={routePaths.results}>Return to my profile</Link>
+      </div>
     </section>
   );
 }

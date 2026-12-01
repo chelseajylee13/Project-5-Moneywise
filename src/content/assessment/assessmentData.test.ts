@@ -11,50 +11,82 @@ import {
 } from "./personalities";
 
 describe("assessment question data", () => {
-  it("contains 16 questions with unique stable IDs", () => {
-    const ids = assessmentQuestions.map((question) => question.id);
-
-    expect(assessmentQuestions).toHaveLength(16);
-    expect(new Set(ids)).toHaveLength(16);
+  it("distinguishes the external-app scenario from existing-bank automation", () => {
+    expect(assessmentQuestions.find((question) => question.id === "CO3")?.text).toMatch(/new savings app/i);
+    expect(assessmentQuestions.find((question) => question.id === "CO5")?.text).toMatch(/your bank.*automatically move money.*manual routine/i);
   });
 
-  it.each(dimensionIds)("maps %s to exactly four questions and one anchor", (dimension) => {
+  it("contains 20 questions with unique stable IDs", () => {
+    const ids = assessmentQuestions.map((question) => question.id);
+
+    expect(assessmentQuestions).toHaveLength(20);
+    expect(new Set(ids)).toHaveLength(20);
+  });
+
+  it("interleaves all four dimensions across the five rounds", () => {
+    expect(assessmentQuestions.map((question) => question.id)).toEqual([
+      "SE1", "AI1", "PF1", "CO1",
+      "SE2", "AI2", "PF2", "CO2",
+      "SE3", "AI3", "PF3", "CO3",
+      "SE4", "AI4", "PF4", "CO4",
+      "SE5", "AI5", "PF5", "CO5",
+    ]);
+    expect(assessmentQuestions.filter((question) => question.anchor).map((question) => question.id)).toEqual([
+      "SE4", "AI4", "PF4", "CO4",
+    ]);
+  });
+
+  it.each(dimensionIds)("maps %s to exactly five questions and one anchor", (dimension) => {
     const questions = assessmentQuestions.filter(
       (question) => question.dimension === dimension,
     );
 
-    expect(questions).toHaveLength(4);
+    expect(questions).toHaveLength(5);
     expect(questions.filter((question) => question.anchor)).toHaveLength(1);
   });
 
   it("uses the approved five response options for agreement questions", () => {
     expect(standardResponseOptions.map((option) => option.value)).toEqual([-2, -1, 0, 1, 2]);
+    expect(standardResponseOptions.map((option) => option.label)).toEqual([
+      "Strongly disagree",
+      "Disagree",
+      "Not sure",
+      "Agree",
+      "Strongly agree",
+    ]);
 
     for (const question of assessmentQuestions.filter((item) => item.format === "agreement")) {
       expect(question.responseOptions).toBe(standardResponseOptions);
     }
   });
 
-  it("contains eight agreement and eight scenario questions", () => {
+  it("contains eight agreement and twelve scenario questions", () => {
     expect(assessmentQuestions.filter((question) => question.format === "agreement")).toHaveLength(8);
-    expect(assessmentQuestions.filter((question) => question.format === "scenario")).toHaveLength(8);
+    expect(assessmentQuestions.filter((question) => question.format === "scenario")).toHaveLength(12);
 
     for (const dimension of dimensionIds) {
       const questions = assessmentQuestions.filter((question) => question.dimension === dimension);
       expect(questions.filter((question) => question.format === "agreement")).toHaveLength(2);
-      expect(questions.filter((question) => question.format === "scenario")).toHaveLength(2);
+      expect(questions.filter((question) => question.format === "scenario")).toHaveLength(3);
     }
   });
 
-  it("uses direct scoring for scenarios and preserves neutral only on non-anchors", () => {
+  it("uses five choices for Q9–12 and four choices for Q13–20", () => {
+    for (const [index, question] of assessmentQuestions.entries()) {
+      const values: readonly number[] = question.responseOptions.map((option) => option.value);
+
+      if (index < 12) {
+        expect(values).toEqual([-2, -1, 0, 1, 2]);
+      } else {
+        expect(values).toEqual([-2, -1, 1, 2]);
+      }
+    }
+  });
+
+  it("uses direct scoring for every scenario", () => {
     for (const question of assessmentQuestions.filter((item) => item.format === "scenario")) {
       expect(question.scoringMode).toBe("direct");
       expect(question.reverse).toBe(false);
-      const values: readonly number[] = question.responseOptions.map(
-        (option) => option.value,
-      );
-      expect(values.filter((value) => value !== 0)).toEqual([-2, -1, 1, 2]);
-      expect(values.includes(0)).toBe(!question.anchor);
     }
   });
 
@@ -68,6 +100,11 @@ describe("assessment question data", () => {
       expect(question.directionalKey).toBe(expectedKey);
       expect(question.reverse).toBe(question.id.endsWith("1"));
     }
+  });
+
+  it("preserves the approved Cautious and Exploratory public labels", () => {
+    expect(dimensionDefinitions.CO.firstLabel).toBe("Cautious");
+    expect(dimensionDefinitions.CO.secondLabel).toBe("Exploratory");
   });
 });
 

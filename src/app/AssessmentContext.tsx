@@ -1,5 +1,6 @@
 import {
   createContext,
+  useEffect,
   useContext,
   useMemo,
   useState,
@@ -13,8 +14,14 @@ import {
   type QuestionId,
   type ResponseValue,
 } from "../domain/assessment";
+import {
+  clearAssessmentAnswers,
+  loadAssessmentAnswers,
+  saveAssessmentAnswers,
+  type StoredAssessmentAnswers,
+} from "../storage/assessmentStorage";
 
-type AnswerState = Partial<Record<QuestionId, ResponseValue>>;
+type AnswerState = StoredAssessmentAnswers;
 
 interface AssessmentContextValue {
   readonly answers: AnswerState;
@@ -27,7 +34,11 @@ interface AssessmentContextValue {
 const AssessmentContext = createContext<AssessmentContextValue | null>(null);
 
 export function AssessmentProvider({ children }: PropsWithChildren) {
-  const [answers, setAnswers] = useState<AnswerState>({});
+  const [answers, setAnswers] = useState<AnswerState>(() => loadAssessmentAnswers());
+
+  useEffect(() => {
+    saveAssessmentAnswers(answers);
+  }, [answers]);
 
   const result = useMemo(() => {
     if (Object.keys(answers).length !== assessmentQuestions.length) {
@@ -45,7 +56,10 @@ export function AssessmentProvider({ children }: PropsWithChildren) {
       setAnswer: (questionId, response) => {
         setAnswers((current) => ({ ...current, [questionId]: response }));
       },
-      resetAssessment: () => setAnswers({}),
+      resetAssessment: () => {
+        clearAssessmentAnswers();
+        setAnswers({});
+      },
     }),
     [answers, result],
   );

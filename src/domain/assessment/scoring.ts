@@ -70,7 +70,7 @@ export function validateAssessmentAnswers(
       issues.push({
         questionId: question.id,
         reason: "anchor-neutral",
-        message: `${question.id} is an anchor question and cannot use "Not sure yet".`,
+        message: `${question.id} is an anchor question and cannot use "Not sure".`,
       });
       continue;
     }
@@ -104,9 +104,12 @@ export function getQualitativeInterpretation(
 ): QualitativeInterpretation {
   const definition = dimensionDefinitions[dimension];
   const absoluteTotal = Math.abs(total);
+  const maximumTotal = getMaximumDimensionTotal(dimension);
 
-  if (!Number.isInteger(total) || absoluteTotal > 8) {
-    throw new RangeError("Dimension totals must be whole numbers from -8 through 8.");
+  if (!Number.isInteger(total) || absoluteTotal > maximumTotal) {
+    throw new RangeError(
+      `Dimension totals must be whole numbers from -${maximumTotal} through ${maximumTotal}.`,
+    );
   }
 
   if (total === 0) {
@@ -140,6 +143,16 @@ export function getQualitativeInterpretation(
     label: "Stronger lean",
     explanation: `Your responses showed a stronger lean toward ${leaningLabel}.`,
   };
+}
+
+export function getMaximumDimensionTotal(dimension: DimensionId): number {
+  return assessmentQuestions
+    .filter((question) => question.dimension === dimension)
+    .reduce(
+      (sum, question) =>
+        sum + Math.max(...question.responseOptions.map((option) => Math.abs(option.value))),
+      0,
+    );
 }
 
 function scoreDimension(
@@ -207,8 +220,7 @@ function scoreDimension(
   }
 
   const neutralResponseCount = contributions.filter(
-    (contribution) =>
-      contribution.questionId !== anchorQuestion.id && contribution.originalResponse === 0,
+    (contribution) => contribution.selectedAnswer === "Not sure",
   ).length;
   const limitedResponses = neutralResponseCount >= 2;
 
@@ -225,7 +237,7 @@ function scoreDimension(
       applies: limitedResponses,
       neutralResponseCount,
       explanation: limitedResponses
-        ? `This dimension includes ${neutralResponseCount} "Not sure yet" responses, so its result is based on fewer directional answers.`
+        ? `This dimension includes ${neutralResponseCount} "Not sure" responses, so its result is based on fewer directional answers.`
         : null,
     },
   };

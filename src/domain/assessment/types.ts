@@ -13,18 +13,22 @@ export type QuestionId =
   | "SE2"
   | "SE3"
   | "SE4"
+  | "SE5"
   | "AI1"
   | "AI2"
   | "AI3"
   | "AI4"
+  | "AI5"
   | "PF1"
   | "PF2"
   | "PF3"
   | "PF4"
+  | "PF5"
   | "CO1"
   | "CO2"
   | "CO3"
-  | "CO4";
+  | "CO4"
+  | "CO5";
 
 export type PersonalityCode =
   | "SAPC"

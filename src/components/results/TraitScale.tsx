@@ -1,9 +1,10 @@
 import { dimensionDefinitions } from "../../domain/assessment/dimensions";
-import type { DimensionScore } from "../../domain/assessment";
+import { getMaximumDimensionTotal, type DimensionScore } from "../../domain/assessment";
 
 export function TraitScale({ score }: { readonly score: DimensionScore }) {
   const definition = dimensionDefinitions[score.dimension];
-  const position = ((score.total + 8) / 16) * 100;
+  const maximumTotal = getMaximumDimensionTotal(score.dimension);
+  const position = ((score.total + maximumTotal) / (maximumTotal * 2)) * 100;
   const direction =
     score.total === 0
       ? score.interpretation.label

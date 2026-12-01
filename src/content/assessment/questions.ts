@@ -2,82 +2,105 @@ import type { AssessmentQuestion, ResponseOption } from "../../domain/assessment
 
 export const standardResponseOptions = [
   { label: "Strongly disagree", value: -2 },
-  { label: "Somewhat disagree", value: -1 },
-  { label: "Not sure yet", value: 0 },
-  { label: "Somewhat agree", value: 1 },
+  { label: "Disagree", value: -1 },
+  { label: "Not sure", value: 0 },
+  { label: "Agree", value: 1 },
   { label: "Strongly agree", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
-const notSureScenarioOption = {
-  label: "Not sure yet — none of these feels more natural.",
-  value: 0,
-} as const satisfies ResponseOption;
-
 const se3Options = [
-  { label: "Rebuild my cushion and skip the weekend extra.", value: -2 },
-  { label: "Choose the lowest-cost way to join and keep most of the remaining money set aside.", value: -1 },
-  { label: "Keep some money as a cushion and join the main activity.", value: 1 },
-  { label: "Use the remaining extra money for the full shared experience and rebuild my cushion later.", value: 2 },
-  notSureScenarioOption,
+  { label: "Skip the trip and rebuild my savings.", value: -2 },
+  { label: "Choose a cheaper plan to keep more savings.", value: -1 },
+  { label: "Look at the cost and decide based on what feels manageable.", value: 0 },
+  { label: "Keep most of the trip plans, but cut a few extras.", value: 1 },
+  { label: "Go as planned. The experience is worth using some savings.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const se4Options = [
-  { label: "Keep the extra money unspent so I come home with the largest possible cushion.", value: -2 },
-  { label: "Save most of it and choose one inexpensive extra if something feels worth it.", value: -1 },
-  { label: "Keep some as a cushion and use the rest for one memorable activity with friends.", value: 1 },
-  { label: "Use most of it for a memorable shared experience while we're there.", value: 2 },
+  { label: "Save the extra money for later.", value: -2 },
+  { label: "Join only if I can find a lower-cost option.", value: -1 },
+  { label: "Spend some of the extra money on the activity.", value: 1 },
+  { label: "Go for it and enjoy the experience.", value: 2 },
+] as const satisfies readonly ResponseOption[];
+
+const se5Options = [
+  { label: "Skip it and keep saving.", value: -2 },
+  { label: "Look for a cheaper ticket or another way to enjoy it.", value: -1 },
+  { label: "Buy a ticket if I can adjust my savings for the month.", value: 1 },
+  { label: "Buy the ticket. This is an experience I'd really value.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const ai3Options = [
-  { label: "Make a detailed comparison and choose based on the numbers and features.", value: -2 },
-  { label: "Compare the most important details and let that evidence guide me.", value: -1 },
-  { label: "Check the basics, then choose the one that feels like the better fit.", value: 1 },
-  { label: "Picture living with each option and trust my immediate sense of which fits me.", value: 2 },
-  notSureScenarioOption,
+  { label: "Compare the total costs and details before deciding.", value: -2 },
+  { label: "Check a few important features and prices.", value: -1 },
+  { label: "Use a mix of quick research and personal preference.", value: 0 },
+  { label: "Go with the one that seems like the better fit.", value: 1 },
+  { label: "Choose the one that feels right without digging into every detail.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const ai4Options = [
-  { label: "Keep analyzing until I can clearly justify the choice.", value: -2 },
-  { label: "Compare a few decisive facts, then choose.", value: -1 },
-  { label: "Consider the main facts, then follow what feels right.", value: 1 },
-  { label: "Trust my initial sense of the choice, even if I cannot fully explain it.", value: 2 },
+  { label: "Compare reviews, features, and prices carefully.", value: -2 },
+  { label: "Focus on the few details that matter most to me.", value: -1 },
+  { label: "Read a couple of reviews, then go with my preference.", value: 1 },
+  { label: "Pick the one I feel most excited about.", value: 2 },
+] as const satisfies readonly ResponseOption[];
+
+const ai5Options = [
+  { label: "Compare the pay, hours, commute, and other practical details.", value: -2 },
+  { label: "List the biggest pros and cons before choosing.", value: -1 },
+  { label: "Think through the main differences, then trust my instinct.", value: 1 },
+  { label: "Choose the one that feels like the better fit for me.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const pf3Options = [
-  { label: "Keep my original spending limit and suggest a plan that fits it.", value: -2 },
-  { label: "Adjust only a little while keeping most of my original plan.", value: -1 },
-  { label: "Revise my plan to fit the new option while keeping an eye on the total.", value: 1 },
-  { label: "Decide in the moment and reorganize my other spending afterward.", value: 2 },
-  notSureScenarioOption,
+  { label: "Stick to what I originally planned to spend.", value: -2 },
+  { label: "Suggest something closer to my original budget.", value: -1 },
+  { label: "Check my budget and decide whether to adjust.", value: 0 },
+  { label: "Change my spending plans to make it work.", value: 1 },
+  { label: "Go with the new plan if it sounds fun and I can afford it.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const pf4Options = [
-  { label: "Assign all of it to specific purposes before using any.", value: -2 },
-  { label: "Plan how to use most of it and leave a small amount open.", value: -1 },
-  { label: "Choose one current use and leave the rest flexible.", value: 1 },
-  { label: "Keep it unassigned and decide as needs or opportunities come up.", value: 2 },
+  { label: "Put it toward a savings goal I already have.", value: -2 },
+  { label: "Split it according to my usual saving and spending plan.", value: -1 },
+  { label: "Decide what to do based on what I want or need right now.", value: 1 },
+  { label: "Keep it available for whatever comes up next.", value: 2 },
+] as const satisfies readonly ResponseOption[];
+
+const pf5Options = [
+  { label: "Stay within my original budget, even if that means declining.", value: -2 },
+  { label: "Find a way to celebrate without changing my budget much.", value: -1 },
+  { label: "Move some money around to make room for dinner.", value: 1 },
+  { label: "Adjust my plans for the month and enjoy the occasion.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const co3Options = [
-  { label: "Stay with familiar options and not explore it for now.", value: -2 },
-  { label: "Save its name and revisit it only if it becomes relevant.", value: -1 },
-  { label: "Read a short overview to see how it differs from familiar options.", value: 1 },
-  { label: "Explore how it works and what new possibilities it could offer.", value: 2 },
-  notSureScenarioOption,
+  { label: "Stick with my current bank unless I really need a change.", value: -2 },
+  { label: "Wait to see if the app proves useful and trustworthy.", value: -1 },
+  { label: "Compare the new app with what I already use.", value: 0 },
+  { label: "Research it and consider trying it if the benefits look worthwhile.", value: 1 },
+  { label: "Try it with a small amount once I've checked that it's legitimate.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
 const co4Options = [
-  { label: "Keep using the familiar method.", value: -2 },
-  { label: "Learn about the new method but wait until I have a reason to change.", value: -1 },
-  { label: "Try the new method with one small part of my routine.", value: 1 },
-  { label: "Give the new method a full short-term trial and learn by using it.", value: 2 },
+  { label: "Keep using the method I already know works.", value: -2 },
+  { label: "Learn about the new method, but stick with mine for now.", value: -1 },
+  { label: "Test one part of it to see whether it's useful.", value: 1 },
+  { label: "Give the new method a try if it seems promising.", value: 2 },
 ] as const satisfies readonly ResponseOption[];
 
-// The order interleaves dimensions while alternating agreement and scenario rounds.
+const co5Options = [
+  { label: "Keep my current setup rather than change something that's working.", value: -2 },
+  { label: "Wait until the feature has a track record before considering it.", value: -1 },
+  { label: "Compare the new feature with my current setup and test it if useful.", value: 1 },
+  { label: "Explore the feature early, after checking its terms and any risks.", value: 2 },
+] as const satisfies readonly ResponseOption[];
+
+// The order interleaves dimensions across two agreement and three scenario rounds.
 export const assessmentQuestions = [
   {
     id: "SE1",
-    text: "Having money set aside usually feels more reassuring to me than spending it on something enjoyable right away.",
+    text: "I'd rather have extra money saved than spend it on something fun right away.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "SE",
@@ -88,7 +111,7 @@ export const assessmentQuestions = [
   },
   {
     id: "AI1",
-    text: "Before making a money decision, I prefer comparing the numbers and available options.",
+    text: "Before spending money on something important, I like to compare prices and options.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "AI",
@@ -99,7 +122,7 @@ export const assessmentQuestions = [
   },
   {
     id: "PF1",
-    text: "I like deciding in advance how I would use my money.",
+    text: "I like knowing ahead of time how much money I can spend and save.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "PF",
@@ -110,7 +133,7 @@ export const assessmentQuestions = [
   },
   {
     id: "CO1",
-    text: "When learning about money, I prefer starting with familiar options before considering unfamiliar ones.",
+    text: "When something new could help me manage or grow my money, I'd rather wait and see how it works for others first.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "CO",
@@ -121,7 +144,7 @@ export const assessmentQuestions = [
   },
   {
     id: "SE2",
-    text: "A meaningful experience can be worth saving a little less for a while.",
+    text: "I'd be willing to save a little less for a month if it meant making a great memory.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "SE",
@@ -132,7 +155,7 @@ export const assessmentQuestions = [
   },
   {
     id: "AI2",
-    text: "I can feel comfortable with a money choice before I can explain all the numbers behind it.",
+    text: "When making a money decision, I sometimes trust my gut more than the numbers.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "AI",
@@ -143,7 +166,7 @@ export const assessmentQuestions = [
   },
   {
     id: "PF2",
-    text: "I prefer leaving room to change a spending or saving plan when circumstances change.",
+    text: "Even when I have a spending plan, I like having the freedom to change it.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "PF",
@@ -154,7 +177,7 @@ export const assessmentQuestions = [
   },
   {
     id: "CO2",
-    text: "I enjoy learning how an unfamiliar financial tool or account works.",
+    text: "I'm open to trying a new way to save or manage money if I see a benefit.",
     format: "agreement",
     scoringMode: "agreement",
     dimension: "CO",
@@ -165,7 +188,7 @@ export const assessmentQuestions = [
   },
   {
     id: "SE3",
-    text: "An unexpected expense uses part of the money you had set aside for a weekend with friends. You can still afford to do something, but your cushion would be smaller. What feels most natural?",
+    text: "You saved up for a weekend with friends, but an unexpected expense just came up. You can still afford to go, but you'd have less money left over. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "SE",
@@ -176,7 +199,7 @@ export const assessmentQuestions = [
   },
   {
     id: "AI3",
-    text: "You're choosing between two phone plans. Both cover what you need, but their prices and features differ. How would you decide?",
+    text: "You're picking a new phone plan. Two options seem good, but they have different prices and perks. How would you choose?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "AI",
@@ -187,7 +210,7 @@ export const assessmentQuestions = [
   },
   {
     id: "PF3",
-    text: "Friends change the weekend plans at the last minute, and the new option costs a different amount. How would you respond?",
+    text: "Your friends change plans at the last minute, and the new activity costs more than you expected. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "PF",
@@ -198,7 +221,7 @@ export const assessmentQuestions = [
   },
   {
     id: "CO3",
-    text: "You hear about a financial account or tool you have not used before. What would you be most likely to do?",
+    text: "You hear about a new savings app that offers a feature your current bank doesn't have. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "CO",
@@ -209,7 +232,7 @@ export const assessmentQuestions = [
   },
   {
     id: "SE4",
-    text: "You're on a trip with friends. The essentials are covered, and you have some extra money available. What feels most natural?",
+    text: "You're on a trip with friends. You've paid for everything important, and you have some extra money. Your friends suggest an activity that sounds really fun. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "SE",
@@ -220,7 +243,7 @@ export const assessmentQuestions = [
   },
   {
     id: "AI4",
-    text: "You want to buy something you've considered for a while, but the reviews and trade-offs are mixed. What feels most natural?",
+    text: "You've been thinking about buying a new pair of headphones. The reviews are mixed, but you really like one pair. How would you decide?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "AI",
@@ -231,7 +254,7 @@ export const assessmentQuestions = [
   },
   {
     id: "PF4",
-    text: "You receive some unexpected money with no immediate obligation attached. How would you handle it?",
+    text: "You unexpectedly receive $100. Your regular expenses are covered, and you don't need the money for anything urgent. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "PF",
@@ -242,7 +265,7 @@ export const assessmentQuestions = [
   },
   {
     id: "CO4",
-    text: "A friend shows you a new way to organize money. Your current method works well enough. What feels most natural?",
+    text: "A friend shows you a different way to organize your money. Your current system works fine. What would you do?",
     format: "scenario",
     scoringMode: "direct",
     dimension: "CO",
@@ -250,5 +273,49 @@ export const assessmentQuestions = [
     reverse: false,
     anchor: true,
     responseOptions: co4Options,
+  },
+  {
+    id: "SE5",
+    text: "An artist you love announces a concert. Tickets are affordable, but buying one would slow down your savings goal. What would you do?",
+    format: "scenario",
+    scoringMode: "direct",
+    dimension: "SE",
+    directionalKey: "E",
+    reverse: false,
+    anchor: false,
+    responseOptions: se5Options,
+  },
+  {
+    id: "AI5",
+    text: "You're choosing between two part-time jobs. One pays a little more, but the other seems more enjoyable. How would you decide?",
+    format: "scenario",
+    scoringMode: "direct",
+    dimension: "AI",
+    directionalKey: "I",
+    reverse: false,
+    anchor: false,
+    responseOptions: ai5Options,
+  },
+  {
+    id: "PF5",
+    text: "You set a monthly budget for going out, but a friend invites you to a last-minute birthday dinner. What would you do?",
+    format: "scenario",
+    scoringMode: "direct",
+    dimension: "PF",
+    directionalKey: "F",
+    reverse: false,
+    anchor: false,
+    responseOptions: pf5Options,
+  },
+  {
+    id: "CO5",
+    text: "Your bank adds a feature that can automatically move money to savings after each payday. Your current manual routine is working fine. What would you do?",
+    format: "scenario",
+    scoringMode: "direct",
+    dimension: "CO",
+    directionalKey: "O",
+    reverse: false,
+    anchor: false,
+    responseOptions: co5Options,
   },
 ] as const satisfies readonly AssessmentQuestion[];

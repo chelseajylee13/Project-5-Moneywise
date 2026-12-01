@@ -1,0 +1,29 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+
+import { AcademyProgressProvider } from "../app/AcademyProgressContext";
+import { MoneyGoalsScreen } from "./MoneyGoalsScreen";
+
+function renderLesson() {
+  return render(<MemoryRouter><AcademyProgressProvider><MoneyGoalsScreen /></AcademyProgressProvider></MemoryRouter>);
+}
+
+describe("MoneyGoalsScreen", () => {
+  it("updates targets, progress, and the unexpected-expense scenario", () => {
+    renderLesson();
+    const results = screen.getByRole("region", { name: "Money goal results" });
+    expect(within(results).getByText("Required each month").parentElement).toHaveTextContent("$90");
+    expect(within(results).getByText("Goal reached").parentElement).toHaveTextContent("25%");
+
+    fireEvent.click(screen.getByRole("button", { name: "Try a $200 unexpected expense" }));
+    expect(within(results).getByText("Saved after what-if expense").parentElement).toHaveTextContent("$100");
+    expect(within(results).getByText("Required each month").parentElement).toHaveTextContent("$110");
+  });
+
+  it("shows a clear error for an invalid timeline", () => {
+    renderLesson();
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Desired timeline in months" }), { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("whole timeline from 1 to 600 months");
+  });
+});

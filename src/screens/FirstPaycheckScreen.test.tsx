@@ -3,12 +3,13 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { FirstPaycheckScreen } from "./FirstPaycheckScreen";
+import { AcademyProgressProvider } from "../app/AcademyProgressContext";
 
 describe("FirstPaycheckScreen", () => {
   it("updates contributions, match, and take-home pay from the range control", async () => {
     render(
       <MemoryRouter>
-        <FirstPaycheckScreen />
+        <AcademyProgressProvider><FirstPaycheckScreen /></AcademyProgressProvider>
       </MemoryRouter>,
     );
 
