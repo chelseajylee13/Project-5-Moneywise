@@ -57,6 +57,10 @@ The current plan for each phase, starting from the map in your pitch. Update it 
 - Recheck time-sensitive content and every external credit.
 - Verify the public release, complete the final simplification review, breakdown, and debrief, and prepare showcase material.
 
+**Preparation status, December 6, 2026:** The Phase 5 working tree includes visual-density and branding refinements, character integration, updated 16-profile insights, Academy lesson illustrations and guided interactions, and local shareable Results cards. These changes remain local and uncommitted. The December 6 audit passed 280 tests across 27 files, TypeScript validation, and the Vite production build. A manual-only Pages workflow is prepared locally; the live GitHub Pages setting, public URL, mobile/browser experience, exported PNG appearance, and final submission ZIP are not verified. The breakdown PDF and professor-provided debrief are not complete.
+
+**Final delivery sequence:** (1) Developer reviews current app, artwork provenance, and documentation; (2) complete manual browser/assistive-technology and exported-PNG checks, recording actual results; (3) receive and complete the professor's `debrief.md`; (4) approve the breakdown draft, add screenshots, export and inspect every PDF page; (5) review all untracked assets and source, run the final gates, then obtain approval for commit/push; (6) inspect GitHub Pages settings, obtain separate approval to run the manual deployment workflow, and verify the live URL; (7) regenerate `commit-log.txt` from real history and download/inspect the GitHub ZIP from the intended branch. Do not treat a build or a pushed commit as proof of public deployment.
+
 ## Checkpoints
 
 The next few results to build, each with what it should produce and how you will test it against the acceptance checks in `spec.md`. Test each result before moving on, including related behavior that already worked, and commit meaningful working checkpoints.

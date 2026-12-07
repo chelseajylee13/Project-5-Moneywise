@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppRouter } from "./AppRouter";
 import { assessmentQuestions } from "../content/assessment/questions";
 import { assessmentStorageKey, saveAssessmentAnswers } from "../storage/assessmentStorage";
+import { academyProgressStorageKey } from "../storage/academyProgressStorage";
 
 describe("Moneywise core journey", () => {
   beforeEach(() => {
@@ -12,9 +13,14 @@ describe("Moneywise core journey", () => {
     window.scrollTo = vi.fn();
   });
 
+  afterEach(() => vi.restoreAllMocks());
+
   it("blocks an unanswered question and explains how to recover", async () => {
     const user = userEvent.setup();
     render(<AppRouter />);
+
+    expect(screen.getByRole("progressbar", { name: "Assessment progress" })).toHaveAttribute("value", "1");
+    expect(document.querySelector(".assessment-progress-track span")).toHaveStyle({ width: "5%" });
 
     await user.click(screen.getByRole("button", { name: "Next" }));
 
@@ -30,6 +36,8 @@ describe("Moneywise core journey", () => {
 
     await user.click(screen.getByRole("radio", { name: "Strongly agree" }));
     await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("progressbar", { name: "Assessment progress" })).toHaveAttribute("value", "2");
+    expect(document.querySelector(".assessment-progress-track span")).toHaveStyle({ width: "10%" });
     await user.click(screen.getByRole("button", { name: "Back" }));
 
     expect(screen.getByRole("radio", { name: "Strongly agree" })).toBeChecked();
@@ -54,6 +62,9 @@ describe("Moneywise core journey", () => {
     expect(screen.queryByText("What feels like you?")).not.toBeInTheDocument();
 
     firstSection.unmount();
+    saveAssessmentAnswers(Object.fromEntries(
+      assessmentQuestions.slice(0, 8).map((question) => [question.id, question.responseOptions[0].value]),
+    ));
     window.location.hash = "#/assessment/9";
     render(<AppRouter />);
 
@@ -76,14 +87,17 @@ describe("Moneywise core journey", () => {
     }
 
     expect(
-      screen.getByRole("heading", { name: "The Method Maker" }),
+      screen.getByRole("heading", { name: "The Architect" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /3D illustration of The Method Maker, Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
+    expect(screen.getByRole("img", { name: /3D illustration of The Architect, Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
     expect(screen.getByText("SAPC", { selector: ".personality-code" })).toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(5);
     expect(
       screen.getByText("How was my result calculated?"),
     ).toBeInTheDocument();
+    expect(screen.getByText("UNDERSTANDING YOUR RESULTS")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What your money personality means." })).toBeInTheDocument();
+    expect(screen.getByText("Your responses reveal how you approach four key areas of money management. Each dimension represents a preference, not a right or wrong answer.")).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("link", { name: "Continue to my learning path" }),
@@ -106,7 +120,7 @@ describe("Moneywise core journey", () => {
     expect(screen.getByRole("radio", { name: "Strongly agree" })).toBeChecked();
   });
 
-  it("recalculates a result from saved answers and clears them on restart", async () => {
+  it("recalculates a result from saved answers and starts a confirmed retake", async () => {
     const user = userEvent.setup();
     const completeAnswers = Object.fromEntries(
       assessmentQuestions.map((question) => [question.id, question.responseOptions[0].value]),
@@ -116,13 +130,126 @@ describe("Moneywise core journey", () => {
 
     render(<AppRouter />);
 
-    expect(screen.getByRole("heading", { name: "The Method Maker" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
-    await user.click(screen.getByRole("button", { name: "Restart and clear saved answers" }));
+    await user.click(screen.getByRole("button", { name: "Retake Assessment" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("replace your saved assessment answers and result");
+    await user.click(screen.getByRole("button", { name: "Start New Assessment" }));
 
     expect(localStorage.getItem(assessmentStorageKey)).toBeNull();
     expect(window.location.hash).toBe("#/assessment/1");
     expect(screen.getByText("Question 1 of 20")).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").every((option) => !(option as HTMLInputElement).checked)).toBe(true);
+  });
+
+  it("opens saved results from Assessment navigation and the landing CTA after remount", async () => {
+    const user = userEvent.setup();
+    const completeAnswers = Object.fromEntries(
+      assessmentQuestions.map((question) => [question.id, question.responseOptions[0].value]),
+    );
+    saveAssessmentAnswers(completeAnswers);
+    window.location.hash = "#/academy";
+    const firstRender = render(<AppRouter />);
+
+    await user.click(screen.getByRole("link", { name: "Assessment" }));
+    expect(window.location.hash).toBe("#/results");
+    expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
+    firstRender.unmount();
+
+    window.location.hash = "#/";
+    render(<AppRouter />);
+    expect(screen.getByRole("link", { name: "Discover My Type" })).toHaveAttribute("href", "#/results");
+    await user.click(screen.getByRole("link", { name: "Discover My Type" }));
+    expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
+    expect(localStorage.getItem(assessmentStorageKey)).toContain("SE1");
+  });
+
+  it("keeps a partial assessment and routes unfinished deep links to the first unanswered question", async () => {
+    saveAssessmentAnswers({ SE1: 2 });
+    window.location.hash = "#/assessment/20";
+    render(<AppRouter />);
+
+    expect(window.location.hash).toBe("#/assessment/2");
+    expect(screen.getByText("Question 2 of 20")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Assessment" })).toHaveAttribute("href", "#/assessment/1");
+    expect(localStorage.getItem(assessmentStorageKey)).toContain('"SE1":2');
+  });
+
+  it("preserves answers and Academy progress when a retake is canceled, then keeps Academy progress on confirmation", async () => {
+    const user = userEvent.setup();
+    const completeAnswers = Object.fromEntries(
+      assessmentQuestions.map((question) => [question.id, question.responseOptions[0].value]),
+    );
+    saveAssessmentAnswers(completeAnswers);
+    localStorage.setItem(academyProgressStorageKey, JSON.stringify({ version: 1, completedLessonIds: ["saving-money"] }));
+    window.location.hash = "#/results";
+    render(<AppRouter />);
+    const savedAnswers = localStorage.getItem(assessmentStorageKey);
+
+    await user.click(screen.getByRole("button", { name: "Retake Assessment" }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
+    expect(localStorage.getItem(assessmentStorageKey)).toBe(savedAnswers);
+    await user.click(screen.getByRole("button", { name: "Retake Assessment" }));
+    await user.click(screen.getByRole("button", { name: "Start New Assessment" }));
+    expect(localStorage.getItem(assessmentStorageKey)).toBeNull();
+    expect(localStorage.getItem(academyProgressStorageKey)).toContain("saving-money");
+  });
+
+  it("recalculates a different profile after a confirmed retake", async () => {
+    const user = userEvent.setup();
+    saveAssessmentAnswers(Object.fromEntries(
+      assessmentQuestions.map((question) => [question.id, question.responseOptions[0].value]),
+    ));
+    window.location.hash = "#/results";
+    render(<AppRouter />);
+    await user.click(screen.getByRole("button", { name: "Retake Assessment" }));
+    await user.click(screen.getByRole("button", { name: "Start New Assessment" }));
+
+    for (let index = 0; index < assessmentQuestions.length; index += 1) {
+      const options = screen.getAllByRole("radio");
+      await user.click(options[options.length - 1]);
+      await user.click(screen.getByRole("button", { name: index === 19 ? "See my result" : "Next" }));
+    }
+
+    expect(screen.queryByRole("heading", { name: "The Architect" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(assessmentStorageKey) ?? "{}").answers).toHaveProperty("SE1");
+  });
+
+  it("keeps the assessment usable and explains when browser storage cannot save", async () => {
+    saveAssessmentAnswers({ SE1: 2 });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    const user = userEvent.setup();
+    render(<AppRouter />);
+
+    expect(screen.getByText(/Browser storage is unavailable/)).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Strongly agree" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Question 2 of 20")).toBeInTheDocument();
+    expect(screen.getByText(/may be lost after a refresh/)).toBeInTheDocument();
+  });
+
+  it("shows The Optimizer with the SAFO character for a saved result", () => {
+    const firstPole = { SE: true, AI: true, PF: false, CO: false };
+    const completeAnswers = Object.fromEntries(
+      assessmentQuestions.map((question) => [
+        question.id,
+        question.reverse
+          ? firstPole[question.dimension] ? 2 : -2
+          : firstPole[question.dimension] ? -2 : 2,
+      ]),
+    );
+    saveAssessmentAnswers(completeAnswers);
+    window.location.hash = "#/results";
+
+    render(<AppRouter />);
+
+    expect(screen.getByRole("heading", { name: "The Optimizer" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /The Optimizer, Moneywise personality SAFO/ })).toHaveAttribute("src", expect.stringContaining("SAFO"));
+    expect(screen.getByText("SAFO", { selector: ".personality-code" })).toBeInTheDocument();
   });
 
   it("moves focus to main content after route navigation", async () => {
@@ -135,6 +262,6 @@ describe("Moneywise core journey", () => {
     await user.click(academyLink);
 
     expect(screen.getByRole("main")).toHaveFocus();
-    expect(screen.getByRole("heading", { name: "Practical concepts, one clear step at a time." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Make money make sense." })).toBeInTheDocument();
   });
 });

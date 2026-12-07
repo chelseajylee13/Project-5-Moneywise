@@ -43,52 +43,58 @@ function removeInvalidRecord(storage: Storage) {
   }
 }
 
-export function loadAssessmentAnswers(storage: Storage = window.localStorage): StoredAssessmentAnswers {
+export function loadAssessmentAnswers(storage?: Storage): StoredAssessmentAnswers {
+  let availableStorage: Storage | undefined;
   try {
-    storage.removeItem(legacyAssessmentStorageKey);
-    const serialized = storage.getItem(assessmentStorageKey);
+    availableStorage = storage ?? window.localStorage;
+    availableStorage.removeItem(legacyAssessmentStorageKey);
+    const serialized = availableStorage.getItem(assessmentStorageKey);
     if (!serialized) return {};
 
     const parsed: unknown = JSON.parse(serialized);
     if (!isRecord(parsed) || parsed.version !== storageVersion) {
-      removeInvalidRecord(storage);
+      removeInvalidRecord(availableStorage);
       return {};
     }
 
     const answers = validatePartialAnswers(parsed.answers);
     if (!answers) {
-      removeInvalidRecord(storage);
+      removeInvalidRecord(availableStorage);
       return {};
     }
 
     return answers;
   } catch {
-    removeInvalidRecord(storage);
+    if (availableStorage) removeInvalidRecord(availableStorage);
     return {};
   }
 }
 
 export function saveAssessmentAnswers(
   answers: StoredAssessmentAnswers,
-  storage: Storage = window.localStorage,
-) {
+  storage?: Storage,
+): boolean {
   try {
+    const availableStorage = storage ?? window.localStorage;
     if (Object.keys(answers).length === 0) {
-      storage.removeItem(assessmentStorageKey);
-      return;
+      availableStorage.removeItem(assessmentStorageKey);
+      return true;
     }
 
     const record: PersistedAssessmentRecord = { version: storageVersion, answers };
-    storage.setItem(assessmentStorageKey, JSON.stringify(record));
+    availableStorage.setItem(assessmentStorageKey, JSON.stringify(record));
+    return true;
   } catch {
     // A storage failure must not block the assessment.
+    return false;
   }
 }
 
-export function clearAssessmentAnswers(storage: Storage = window.localStorage) {
+export function clearAssessmentAnswers(storage?: Storage) {
   try {
-    storage.removeItem(assessmentStorageKey);
-    storage.removeItem(legacyAssessmentStorageKey);
+    const availableStorage = storage ?? window.localStorage;
+    availableStorage.removeItem(assessmentStorageKey);
+    availableStorage.removeItem(legacyAssessmentStorageKey);
   } catch {
     // A storage failure must not block the in-memory reset.
   }

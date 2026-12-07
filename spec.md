@@ -120,10 +120,10 @@ Security-focused and analytical. This family tends to protect stability through 
 
 | Code | Working name | Short description | Potential strengths | Possible blind spots | Educational financial-growth suggestions |
 | --- | --- | --- | --- | --- | --- |
-| SAPC | The Method Maker | Builds orderly financial foundations and prefers well-tested plans. | Preparation, consistency, careful comparison | May delay action while seeking certainty or resist useful change | Compare retirement-account structures; test paycheck assumptions |
+| SAPC | The Architect | Builds orderly financial foundations and prefers well-tested plans. | Preparation, consistency, careful comparison | May delay action while seeking certainty or resist useful change | Compare retirement-account structures; test paycheck assumptions |
 | SAPO | The Strategist | Uses structure and research to pursue promising new options without losing sight of security. | Long-range thinking, informed experimentation | May overengineer decisions or underestimate emotional priorities | Explore compound-growth assumptions; compare account trade-offs |
 | SAFC | The Calibrator | Protects stability while adjusting plans as new facts appear. | Practical analysis, measured flexibility | May repeatedly revise instead of committing or focus heavily on downside | Practice paycheck trade-offs; examine how match rules change outcomes |
-| SAFO | The Refiner | Looks for flexible, evidence-based ways to improve financial outcomes. | Resourcefulness, comparison, adaptive problem-solving | May chase marginal improvements or make simple choices feel complex | Test employer-match scenarios; vary compound-growth inputs |
+| SAFO | The Optimizer | Looks for flexible, evidence-based ways to improve financial outcomes. | Resourcefulness, comparison, adaptive problem-solving | May chase marginal improvements or make simple choices feel complex | Test employer-match scenarios; vary compound-growth inputs |
 
 #### SI — Steady Guides
 
@@ -313,6 +313,17 @@ The implemented fictional scenario uses `$3,000` monthly gross pay, `$450` illus
 - Route focus now resets the document to the top and focuses the main landmark without scrolling it past the header or drawing a page-sized browser outline. Interactive controls retain visible focus styles.
 - Final verification evidence is recorded in `plan.md`. Headless Chrome desktop and scaled narrow-width screenshots were visually reviewed; no physical-device, touch, screen-reader, enlarged-text, or participant session was performed.
 
+## Phase 5 implementation status — December 6, 2026
+
+- The current landing and Academy introductions use the Developer-supplied logo and artwork with the Deep Forest and Buttercream visual system. The shared navigation retains landing, assessment, results, recommendations, and Academy routes through `HashRouter`.
+- The 20-question assessment remains five items per dimension. The scorer validates responses, applies direct or reverse scoring as defined by question content, sums each dimension from −10 to +10, and uses the designated anchor only for an exact zero when constructing one of 16 codes. A zero is displayed as balanced even when an anchor supplies the code letter.
+- Every personality has one code, current name, character mapping, short description, family, four financial strengths, four blind spots, and four ways to stretch. The current names include SAPC **The Architect** and SAFO **The Optimizer**. Results show the character, qualitative dimension cards, measurement bars, both pole explanations, and calculation details. Suggestions may link to existing Academy lessons without altering recommendation scoring.
+- The Academy has six individually routed lessons, each with a mapped hero illustration and shared four-step layout. Retirement Accounts and Credit Cards use interactive term flashcards; Money Goals includes guided SMART-goal slides. Paycheck, savings, goals, credit repayment, and compound-growth activities use pure domain calculations. Knowledge checks do not gate completion.
+- Assessment answers persist as validated versioned local browser data and generate the result on load. Academy completion stores only valid completed lesson IDs separately. Retake clears assessment answers after confirmation while preserving Academy progress. Calculator inputs are temporary screen state.
+- Results sharing draws a 1080 × 1350 PNG in the browser from the current profile, actual logo, and mapped character. The preview uses that same exported blob. Download and supported Web Share file handoff use the blob; unsupported native sharing offers download. A public landing link is available only when `VITE_PUBLIC_APP_URL` is configured as a valid public HTTPS URL; otherwise Copy Link is disabled. No assessment answers, dimension totals, or financial inputs are embedded in the card or sent to a Moneywise service.
+- Accessibility implementation includes semantic headings, labeled controls, route focus management, keyboard operation, dialog close/focus restoration, visible focus styling, responsive layout rules, and reduced-motion CSS. Real-browser assistive-technology and mobile verification remain required.
+- Local verification on December 6: 280 tests across 27 files passed, TypeScript validation passed, and the production build passed. The share PNG and latest Phase 5 screens have not been visually verified in an interactive browser in this preparation pass. Public deployment, live links, final content review, and manual accessibility checks are still open.
+
 ## Architecture
 
 How the system works and the structural decisions that keep it coherent, consistent, and easy to change. Adapt these sections to your project and tech stack.
@@ -333,16 +344,17 @@ lesson catalog → recommendation rules ┴→ suggested lessons
 hash route + current state → React screens → accessible visual/text output
 ```
 
-The planned layers are:
+The current layers are:
 
-- `domain/assessment`: dimension scoring, deterministic letter classification, and recommendation rules.
+- `domain/assessment`: dimension scoring and deterministic letter classification.
+- `domain/recommendations`: deterministic lesson selection and explanation rules.
 - `domain/academy`: paycheck, match, compound-growth, savings-plan, money-goal, and credit-repayment calculations plus shared currency rounding.
 - `content`: questions, personality records, lessons, and source records.
 - `screens`: route-level landing, assessment, Personality Results, Personalized Learning Recommendations, Academy, lesson, and reflection views.
 - `components`: reusable interface, assessment, lesson, and chart pieces.
-- `storage`: optional non-sensitive progress adapter.
+- `storage`: versioned assessment-answer and Academy-completion adapters.
 - `styles`: global rules and design tokens.
-- `tests`: domain rules and critical interaction tests.
+- colocated `*.test.ts` and `*.test.tsx` files: domain rules and critical interaction tests.
 
 ### Data and state
 
@@ -353,13 +365,13 @@ What information the system keeps, where each piece lives, and how it moves and 
 - **Dimension profile and personality code:** derived from current answers by the scoring function; never separately hand-edited.
 - **Personality name and profile copy:** one static record keyed by each of the 16 valid codes.
 - **Recommendation list:** derived from the trait profile and documented answer-pattern rules.
-- **Lesson catalog and factual sources:** static typed content with source IDs and review dates.
+- **Lesson catalog and factual sources:** a typed summary catalog plus lesson-specific static content and dated source links.
 - **Activity inputs:** lesson-screen state; calculation outputs are derived rather than independently stored.
 - **Navigation:** the URL hash is the source of the active route.
 - **Assessment progress:** versioned, validated local storage saves answers only. Results are derived from those answers.
 - **Academy progress:** a separate versioned, validated record saves completed lesson IDs only. Calculator inputs and knowledge-check answers are never stored. Storage failure falls back to in-memory use.
 
-A lesson record contains its ID, title, summary, topic tags, estimated time, ordered sections, activity ID, reflection, source IDs, and factual review date. A source record contains publisher, title, URL, supported claims, access date, and whether it is time-sensitive.
+The implemented `LessonSummary` catalog record contains an ID, title, summary, preview, estimated time, and route path. Individual lesson screens hold their four-step composition and activity state; their supporting content and source links live in `src/content/academy/`. The shared `LessonLayout` receives source titles, URLs, and a reviewed date. This is a small typed catalog with dedicated lesson screens, rather than a configuration-driven lesson renderer.
 
 The assessment sources of truth live in `src/content/assessment/`, with pure validation and scoring in `src/domain/assessment/`. The scoring result contains each dimension's question IDs and text, selected answer labels, original values, reverse-scoring multiplier, scored contributions, total, qualitative band and explanation, assigned letter, neutral-response count, limited-response notice, anchor ID, and whether the anchor resolved an exact tie. Personality records are retrieved by the resulting four-letter code. Recommendation and paycheck rules are also pure domain functions; React components do not redefine them.
 
@@ -380,7 +392,7 @@ User answers a question
 → fictional inputs change
 → pure lesson calculation returns new outputs
 → interface explains what changed and why
-→ reflection records completion in session state
+→ the User explicitly marks a lesson complete, updating separate browser-local Academy progress
 ```
 
 Invalid, incomplete, unknown-route, or unavailable-saved-state paths must return a clear recovery action rather than manufacturing data.
@@ -390,8 +402,8 @@ Invalid, incomplete, unknown-route, or unavailable-saved-state paths must return
 The shared rules that establish the art style and keep the presentation consistent, such as branding, layout, color, type, motion, sound, and asset conventions.
 
 - Use a modern editorial hierarchy with a restrained responsive content width, large sans-serif display type, readable body type, generous spacing, and consistent alignment.
-- Use warm off-white and deep charcoal as the base; muted sage, soft lavender, and restrained neutrals provide accents. Final color values and typefaces are **Outstanding** pending visual testing and license review.
-- The Phase 1 logo at `branding/assets/moneywise-logo.svg` is **Provisional — Subject to Refinement**. Its lowercase wordmark supports an approachable editorial tone; its circular coin/compass outline refers to money and direction; four rounded fields represent the four assessment dimensions; and the center diamond represents their combined result. Preserve the asset for the Phase 1 snapshot, but do not treat its symbol, typography, spacing, or palette values as final design-system rules.
+- Current Phase 5 tokens use Buttercream `#F6F1E8`, Deep Forest `#263F35`, Muted Sage `#75866A`, and Soft Gold `#E3B75C`. Red Hat Display is used for display headings and Inter for body and navigation. Manual visual and contrast review remain outstanding.
+- The Phase 1 SVG at `branding/assets/moneywise-logo.svg` remains historical. The current app uses the Developer-supplied transparent compass-and-sprout PNG at `src/assets/branding/moneywise-logo.png` in navigation and the Academy introduction.
 - Use clean cards, dividers, and minimal geometric illustrations. Avoid mascots, cartoon game language, saturated reward effects, and generic banking-dashboard chrome.
 - Build every layout from shared container, spacing, type, color, radius, and motion tokens rather than page-specific values.
 - Motion should explain state change or hierarchy, remain subtle, and have a reduced-motion alternative.
@@ -411,7 +423,7 @@ The conventions that keep the system lean: how files and code are organized, whe
 - Use one route-level screen per major experience stage and shared primitives for repeated interface patterns.
 - Add dependencies only when they replace substantial reliable work; record their version, license, and purpose in `research.md`.
 - Prefer native HTML controls and CSS/SVG over large UI or chart libraries.
-- Do not create a generic visual lesson-builder or plugin system for three known lessons.
+- Do not create a generic visual lesson-builder or plugin system for the six known lessons.
 - Handle invalid content and state through shared validation and recovery rules, not screen-specific patches.
 
 ### Decisions and changes
@@ -435,4 +447,4 @@ Consequential structural decisions, the alternatives considered, and why you cho
 - **November 28, 2026 — Six-lesson Academy:** Expanded the typed catalog and hash routes rather than creating a second lesson system. Dedicated screens retain lesson-specific content while the shared layout owns four-step navigation, completion, and sources.
 - **November 28, 2026 — Academy completion schema v1:** Added a separate completed-ID record rather than extending assessment storage or persisting calculator state. This keeps reset, validation, and privacy boundaries explicit.
 - **November 28, 2026 — Credit repayment model:** Chose a transparent bounded monthly simulation over imitating issuer-specific daily-balance rules. The lesson states the monthly-rate, payment-timing, grace-period, minimum-payment, no-new-purchase, and 600-month-limit assumptions next to the results.
-- **Outstanding:** Usability-review the implemented question, profile, limited-response, near-balance, recommendation, and financial-explanation language; review the already documented recommendation thresholds after User testing; and review replacement or refinement of the provisional logo, typography, and design tokens before those presentation choices become final.
+- **Outstanding as recorded November 28:** Usability-review the implemented question, profile, limited-response, near-balance, recommendation, and financial-explanation language; review recommendation thresholds after User testing; and decide on final branding. Phase 5 subsequently replaced the provisional in-app logo and refined typography and design tokens. Manual usability, content, and accessibility review are still open; no participant findings are recorded here.

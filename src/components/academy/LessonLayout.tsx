@@ -2,12 +2,14 @@ import type { PropsWithChildren, ReactNode } from "react";
 
 import { useAcademyProgress } from "../../app/AcademyProgressContext";
 import type { LessonId } from "../../content/academy/lessons";
+import { lessonIllustrations } from "./lessonIllustrations";
 
 export const lessonSteps = ["Understand", "See an Example", "Interact", "Reflect"] as const;
 
 interface LessonLayoutProps extends PropsWithChildren {
   readonly lessonId: LessonId;
   readonly title: string;
+  readonly desktopTitleBreakAfter?: string;
   readonly introduction: string;
   readonly sources: readonly {
     readonly title: string;
@@ -19,6 +21,7 @@ interface LessonLayoutProps extends PropsWithChildren {
 export function LessonLayout({
   lessonId,
   title,
+  desktopTitleBreakAfter,
   introduction,
   sources,
   reviewedDate,
@@ -26,13 +29,34 @@ export function LessonLayout({
 }: LessonLayoutProps) {
   const { completedLessonIds, toggleLessonCompletion } = useAcademyProgress();
   const isComplete = completedLessonIds.has(lessonId);
+  const titleBreakIndex = desktopTitleBreakAfter && title.startsWith(desktopTitleBreakAfter)
+    ? desktopTitleBreakAfter.length
+    : null;
 
   return (
     <article className="lesson-page" aria-labelledby="lesson-title">
       <header className="lesson-hero">
-        <p className="eyebrow">Moneywise Academy · Interactive lesson</p>
-        <h1 id="lesson-title">{title}</h1>
-        <p className="lede">{introduction}</p>
+        <div className="lesson-hero-main">
+          <div className="lesson-hero-copy">
+            <p className="eyebrow">Moneywise Academy · Interactive lesson</p>
+            <h1 id="lesson-title">
+              {titleBreakIndex === null ? title : (
+                <>
+                  <span className="lesson-title-line">{title.slice(0, titleBreakIndex)}</span>{" "}
+                  <span className="lesson-title-line">{title.slice(titleBreakIndex).trimStart()}</span>
+                </>
+              )}
+            </h1>
+            <p className="lede">{introduction}</p>
+          </div>
+          <img
+            className="lesson-illustration"
+            src={lessonIllustrations[lessonId]}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+          />
+        </div>
         <nav className="lesson-progress" aria-label="Lesson sections">
           <ol>
             {lessonSteps.map((step, index) => (

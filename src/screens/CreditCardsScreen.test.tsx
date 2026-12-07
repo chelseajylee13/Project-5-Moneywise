@@ -30,4 +30,10 @@ describe("CreditCardsScreen", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Make a fixed partial payment" }));
     expect(screen.getByRole("alert")).toHaveTextContent("does not cover the first month’s estimated interest");
   });
+
+  it("keeps the grace-period qualification below the flashcards", () => {
+    renderLesson();
+    expect(screen.getByRole("region", { name: "Credit card terms" })).toBeInTheDocument();
+    expect(screen.getByText(/Grace periods and interest rules depend on the agreement and account history/)).toBeInTheDocument();
+  });
 });

@@ -10,7 +10,7 @@ import type { ResponseValue } from "../domain/assessment";
 export function AssessmentScreen() {
   const { questionNumber } = useParams();
   const navigate = useNavigate();
-  const { answers, answeredCount, resetAssessment, setAnswer } = useAssessment();
+  const { answers, answeredCount, resetAssessment, setAnswer, storageAvailable } = useAssessment();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const index = Number(questionNumber) - 1;
 
@@ -21,6 +21,11 @@ export function AssessmentScreen() {
 
   if (!Number.isInteger(index) || index < 0 || index >= assessmentQuestions.length) {
     return <Navigate to={routePaths.assessment} replace />;
+  }
+
+  const firstUnansweredIndex = assessmentQuestions.findIndex((item) => answers[item.id] === undefined);
+  if (firstUnansweredIndex !== -1 && index > firstUnansweredIndex) {
+    return <Navigate to={routePaths.assessmentQuestion(firstUnansweredIndex + 1)} replace />;
   }
 
   const question = assessmentQuestions[index];
@@ -55,7 +60,10 @@ export function AssessmentScreen() {
           <span>Question {index + 1} of {assessmentQuestions.length}</span>
           <span>{Math.round(((index + 1) / assessmentQuestions.length) * 100)}% complete</span>
         </div>
-        <progress value={index + 1} max={assessmentQuestions.length}>
+        <div className="assessment-progress-track" aria-hidden="true">
+          <span style={{ width: `${((index + 1) / assessmentQuestions.length) * 100}%` }} />
+        </div>
+        <progress className="sr-only" aria-label="Assessment progress" value={index + 1} max={assessmentQuestions.length}>
           {index + 1} of {assessmentQuestions.length}
         </progress>
       </div>
@@ -67,15 +75,17 @@ export function AssessmentScreen() {
           <p>{sectionIntroduction.description}</p>
         </div>
       ) : null}
-      <QuestionCard
-        question={question}
-        selectedValue={selectedValue}
-        errorMessage={errorMessage}
-        onChange={(value) => {
-          setAnswer(question.id, value);
-          setErrorMessage(null);
-        }}
-      />
+      <div className="question-transition" key={question.id}>
+        <QuestionCard
+          question={question}
+          selectedValue={selectedValue}
+          errorMessage={errorMessage}
+          onChange={(value) => {
+            setAnswer(question.id, value);
+            setErrorMessage(null);
+          }}
+        />
+      </div>
       <div className="assessment-actions">
         <button
           className="button-secondary"
@@ -91,8 +101,9 @@ export function AssessmentScreen() {
       </div>
       <div className="assessment-utility">
         <p>
-          Your responses are saved only in this browser so a refresh does not erase your progress.
-          Moneywise does not send them to an account or server.
+          {storageAvailable
+            ? "Your responses are saved only in this browser so a refresh does not erase your progress. Moneywise does not send them to an account or server."
+            : "Browser storage is unavailable. Your responses work for this session but may be lost after a refresh or when you close the page. Moneywise does not send them to an account or server."}
         </p>
         {answeredCount > 0 ? (
           <button

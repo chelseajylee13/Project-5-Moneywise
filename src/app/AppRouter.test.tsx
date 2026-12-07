@@ -14,8 +14,15 @@ describe("AppRouter", () => {
     render(<AppRouter />);
 
     expect(
-      screen.getByRole("heading", { name: "Meet the way you think about money." }),
+      screen.getByRole("heading", { name: "What’s your money personality?" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Discover My Type" })).toHaveAttribute("href", "#/assessment/1");
+    const homeLink = screen.getByRole("link", { name: "Moneywise home" });
+    expect(homeLink).toHaveAttribute("href", "#/");
+    expect(homeLink).toHaveTextContent("moneywise");
+    expect(homeLink.querySelector("img")).toHaveAttribute("src", expect.stringContaining("moneywise-logo.png"));
+    expect(screen.getByRole("img", { name: /Moneywise personality characters learning and exploring money together outdoors/ })).toBeInTheDocument();
+    expect(document.querySelector(".hero-art")).not.toBeInTheDocument();
   });
 
   it("provides a recovery path for an unknown route", () => {
@@ -32,6 +39,15 @@ describe("AppRouter", () => {
 
     expect(screen.getByRole("heading", { name: "Retirement Accounts Explained" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "First job" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("link", { name: "Academy" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("marks assessment questions as the current navigation section", () => {
+    window.location.hash = "#/assessment/9";
+    render(<AppRouter />);
+
+    expect(screen.getByRole("link", { name: "Assessment" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Academy" })).not.toHaveAttribute("aria-current");
   });
 
   it("routes directly to the Compound Growth lesson", () => {
@@ -50,6 +66,18 @@ describe("AppRouter", () => {
     window.location.hash = hash;
     render(<AppRouter />);
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["#/academy/saving-money", "Saving Money, Made Simple", ["Saving Money,", "Made Simple"]],
+    ["#/academy/money-goals", "Your Money, Your Goals", ["Your Money,", "Your Goals"]],
+  ])("sets the desktop title lines for %s without changing the title", (hash, title, lines) => {
+    window.location.hash = hash;
+    render(<AppRouter />);
+
+    const heading = screen.getByRole("heading", { level: 1, name: title });
+    expect(Array.from(heading.querySelectorAll(".lesson-title-line"), (line) => line.textContent))
+      .toEqual(lines);
   });
 
   it("keeps the lesson route when a progress control is used", async () => {
@@ -85,6 +113,12 @@ describe("AppRouter", () => {
     render(<AppRouter />);
 
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+    const illustration = document.querySelector(".lesson-illustration") as HTMLImageElement;
+    expect(decodeURIComponent(illustration.getAttribute("src") ?? "")).toContain(`${heading}.png`);
+    expect(illustration).toHaveAttribute("alt", "");
+    expect(illustration).toHaveAttribute("aria-hidden", "true");
+    expect(illustration.compareDocumentPosition(screen.getByRole("navigation", { name: "Lesson sections" })))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getAllByRole("button", { name: /Understand|See an Example|Interact|Reflect/ })).toHaveLength(4);
     expect(screen.getByRole("button", { name: "Mark Lesson Complete" })).toHaveAttribute("aria-pressed", "false");
   });
@@ -94,7 +128,15 @@ describe("AppRouter", () => {
     window.location.hash = "#/academy";
     render(<AppRouter />);
 
+    expect(screen.getByRole("heading", { level: 1, name: "Make money make sense." })).toBeInTheDocument();
+    expect(screen.getByText(
+      "From your first paycheck to saving for the future, explore practical lessons that help you feel more confident about money.",
+    )).toBeInTheDocument();
+    const navigationLogo = screen.getByRole("link", { name: "Moneywise home" }).querySelector("img");
+    const academyLogo = screen.getByRole("img", { name: "Moneywise compass and sprout logo" });
+    expect(academyLogo).toHaveAttribute("src", navigationLogo?.getAttribute("src"));
     expect(screen.getByText("0 of 6 lessons completed.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Academy lessons completed" })).toHaveAttribute("aria-valuenow", "0");
     const savingCard = screen.getByRole("heading", { name: "Saving Money, Made Simple" }).closest("article")!;
     await user.click(within(savingCard).getByRole("link", { name: "Start lesson" }));
     await user.click(screen.getByRole("button", { name: "Mark Lesson Complete" }));
@@ -102,6 +144,9 @@ describe("AppRouter", () => {
 
     await user.click(screen.getByRole("link", { name: "Academy" }));
     expect(screen.getByText("1 of 6 lessons completed.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Academy lessons completed" })).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getByRole("progressbar", { name: "Academy lessons completed" }).querySelector("span"))
+      .toHaveStyle({ width: `${(1 / 6) * 100}%` });
     expect(within(screen.getByRole("heading", { name: "Saving Money, Made Simple" }).closest("article")!).getByText("Completed")).toBeInTheDocument();
 
     await user.click(within(screen.getByRole("heading", { name: "Saving Money, Made Simple" }).closest("article")!).getByRole("link", { name: "Start lesson" }));
@@ -114,6 +159,7 @@ describe("AppRouter", () => {
     await user.click(screen.getByRole("link", { name: "Academy" }));
     await user.click(screen.getByRole("button", { name: "Reset Academy progress" }));
     expect(screen.getByText("0 of 6 lessons completed.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Academy lessons completed" })).toHaveAttribute("aria-valuenow", "0");
     expect(localStorage.getItem(academyProgressStorageKey)).toBeNull();
   });
 
@@ -127,10 +173,10 @@ describe("AppRouter", () => {
 
     act(() => window.history.back());
     await waitFor(() => expect(window.location.hash).toBe("#/"));
-    expect(screen.getByRole("heading", { name: "Meet the way you think about money." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What’s your money personality?" })).toBeInTheDocument();
 
     act(() => window.history.forward());
     await waitFor(() => expect(window.location.hash).toBe("#/academy"));
-    expect(screen.getByRole("heading", { name: "Practical concepts, one clear step at a time." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Make money make sense." })).toBeInTheDocument();
   });
 });

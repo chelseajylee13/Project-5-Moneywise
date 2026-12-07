@@ -24,6 +24,13 @@ export interface RetirementScenario {
   readonly relevantAccounts: readonly RetirementAccountId[];
 }
 
+export const retirementConcepts = [
+  { id: "traditional", label: "Traditional", definition: "Generally shifts income tax later. The exact treatment depends on the account and a person's circumstances." },
+  { id: "roth", label: "Roth", definition: "Generally uses money included in taxable income now, with tax-free qualified withdrawals later." },
+  { id: "contribution", label: "Contribution", definition: "Money an employee, individual, or employer adds to an account." },
+  { id: "investment-growth", label: "Investment Growth", definition: "Change in value after money is invested. Growth can be positive or negative and is not guaranteed." },
+] as const;
+
 export const retirementScenarios: readonly RetirementScenario[] = [
   {
     id: "first-job",

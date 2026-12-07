@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { dimensionDefinitions } from "../../domain/assessment/dimensions";
 import { dimensionIds } from "../../domain/assessment/types";
+import { lessonCatalog } from "../academy/lessons";
 import { assessmentQuestions, standardResponseOptions } from "./questions";
 import {
   getPersonalityRecord,
@@ -126,8 +127,25 @@ describe("personality content", () => {
     expect(personality.name).toMatch(/^The /);
     expect(personality.family.code).toBe(code.slice(0, 2));
     expect(personality.description.length).toBeGreaterThan(20);
-    expect(personality.strengths.length).toBeGreaterThan(0);
-    expect(personality.blindSpots.length).toBeGreaterThan(0);
-    expect(personality.growthSuggestions.length).toBeGreaterThan(0);
+    const allInsights = [
+      ...personality.strengths,
+      ...personality.blindSpots,
+      ...personality.growthSuggestions,
+    ];
+    expect(new Set(allInsights.map((insight) => `${insight.label}: ${insight.description}`)).size).toBe(12);
+
+    for (const insights of [personality.strengths, personality.blindSpots, personality.growthSuggestions]) {
+      expect(insights).toHaveLength(4);
+      expect(new Set(insights.map((insight) => insight.label)).size).toBe(4);
+      for (const insight of insights) {
+        expect(insight.label.trim().length).toBeGreaterThan(0);
+        expect(insight.description.trim().length).toBeGreaterThan(0);
+      }
+    }
+    for (const suggestion of personality.growthSuggestions) {
+      if (suggestion.relatedLessonId) {
+        expect(lessonCatalog.some((lesson) => lesson.id === suggestion.relatedLessonId)).toBe(true);
+      }
+    }
   });
 });

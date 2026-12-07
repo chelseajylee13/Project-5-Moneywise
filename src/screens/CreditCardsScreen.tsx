@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { routePaths } from "../app/routePaths";
 import { KnowledgeCheck } from "../components/academy/KnowledgeCheck";
+import { LearningFlashcards } from "../components/academy/LearningFlashcards";
 import { LessonLayout, LessonSection } from "../components/academy/LessonLayout";
 import { creditCardDefaults, creditCardSources, creditTerms } from "../content/academy/creditCards";
 import {
@@ -76,9 +77,7 @@ export function CreditCardsScreen() {
       </LessonSection>
 
       <LessonSection step={2} title="Six terms make a statement easier to read." className="scenario-panel">
-        <dl className="term-list">
-          {creditTerms.map(([term, definition]) => <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>)}
-        </dl>
+        <LearningFlashcards items={creditTerms} groupLabel="Credit card terms" />
         <p className="callout-note">
           Grace periods and interest rules depend on the agreement and account history. Paying a full
           statement balance may avoid purchase interest only when a grace period applies and its conditions are met.

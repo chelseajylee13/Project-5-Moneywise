@@ -55,4 +55,10 @@ describe("RetirementAccountsScreen", () => {
     expect(nextTab).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("heading", { name: "Andre reviews a new employer's 401(k)" })).toBeInTheDocument();
   });
+
+  it("keeps the contribution-versus-investment explanation below the flashcards", () => {
+    renderLesson();
+    expect(screen.getByRole("region", { name: "Retirement account concepts" })).toBeInTheDocument();
+    expect(screen.getByText(/Contributing and investing are two steps/)).toBeInTheDocument();
+  });
 });

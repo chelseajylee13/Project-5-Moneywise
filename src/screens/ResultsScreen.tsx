@@ -1,21 +1,61 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAssessment } from "../app/AssessmentContext";
 import { routePaths } from "../app/routePaths";
+import { lessonCatalog } from "../content/academy/lessons";
 import { TraitScale } from "../components/results/TraitScale";
 import { personalityImages } from "../components/results/personalityImages";
+import { ShareResultsDialog } from "../components/results/ShareResultsDialog";
 import { dimensionIds } from "../domain/assessment";
+import type { PersonalityInsight } from "../domain/assessment/types";
+
+function InsightList({ items }: { readonly items: readonly PersonalityInsight[] }) {
+  return (
+    <ul className="profile-insights">
+      {items.map((item) => {
+        const relatedLesson = item.relatedLessonId
+          ? lessonCatalog.find((lesson) => lesson.id === item.relatedLessonId)
+          : undefined;
+
+        return (
+          <li key={item.label}>
+            <strong>{item.label}</strong>
+            <p>{item.description}</p>
+            {relatedLesson ? (
+              <Link className="insight-lesson-link" to={relatedLesson.path}>
+                Related lesson: {relatedLesson.title}
+              </Link>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export function ResultsScreen() {
   const { result, resetAssessment } = useAssessment();
   const navigate = useNavigate();
+  const [showRetakeConfirmation, setShowRetakeConfirmation] = useState(false);
+  const retakeButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (showRetakeConfirmation) cancelButtonRef.current?.focus();
+  }, [showRetakeConfirmation]);
+
+  function cancelRetake() {
+    setShowRetakeConfirmation(false);
+    requestAnimationFrame(() => retakeButtonRef.current?.focus());
+  }
 
   if (!result) {
     return (
       <section className="empty-state">
         <p className="eyebrow">Result unavailable</p>
         <h1>Complete the assessment first.</h1>
-        <p>Your result is calculated only after all 16 responses are present.</p>
+        <p>Your result is calculated only after all 20 responses are present.</p>
         <Link className="button-link" to={routePaths.assessment}>Start assessment</Link>
       </section>
     );
@@ -28,17 +68,19 @@ export function ResultsScreen() {
           <p className="eyebrow">Your Moneywise profile · {result.personality.family.name}</p>
           <h1 id="result-title">{result.personality.name}</h1>
         </div>
-        <div className="result-character">
+        <figure className="result-character">
+          <p className="personality-code" aria-label={`Personality code ${result.code}`}>{result.code}</p>
           <img
             src={personalityImages[result.code]}
             alt={`3D illustration of ${result.personality.name}, Moneywise personality ${result.code}.`}
             decoding="async"
             fetchPriority="high"
           />
-          <p className="personality-code" aria-label={`Personality code ${result.code}`}>{result.code}</p>
-        </div>
+          <figcaption>{result.personality.name}</figcaption>
+        </figure>
         <div className="result-summary">
           <p className="lede">{result.personality.description}</p>
+          <ShareResultsDialog profile={result} />
           <p className="family-description">{result.personality.family.description}</p>
           <p className="result-boundary">
             This profile reflects your answers today. It is a self-reflection aid, not a diagnosis,
@@ -49,23 +91,23 @@ export function ResultsScreen() {
 
       <div className="profile-grid">
         <article className="profile-panel">
-          <p className="eyebrow">Financial strengths</p>
-          <ul>{result.personality.strengths.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h2>Your Financial Strengths</h2>
+          <InsightList items={result.personality.strengths} />
         </article>
-        <article className="profile-panel lavender">
-          <p className="eyebrow">Possible blind spots</p>
-          <ul>{result.personality.blindSpots.map((item) => <li key={item}>{item}</li>)}</ul>
+        <article className="profile-panel profile-panel-sage">
+          <h2>Your Blind Spots</h2>
+          <InsightList items={result.personality.blindSpots} />
         </article>
         <article className="profile-panel">
-          <p className="eyebrow">Ways to stretch</p>
-          <ul>{result.personality.growthSuggestions.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h2>Ways to Stretch</h2>
+          <InsightList items={result.personality.growthSuggestions} />
         </article>
       </div>
 
       <section className="trait-section" aria-labelledby="trait-title">
-        <p className="eyebrow">Your response tendencies</p>
-        <h2 id="trait-title">Four dimensions, one working profile</h2>
-        <p>These scales summarize this set of responses. They are not probabilities or fixed traits.</p>
+        <p className="eyebrow">UNDERSTANDING YOUR RESULTS</p>
+        <h2 id="trait-title">What your money personality means.</h2>
+        <p>Your responses reveal how you approach four key areas of money management. Each dimension represents a preference, not a right or wrong answer.</p>
         <div className="trait-grid">
           {dimensionIds.map((dimension) => (
             <TraitScale key={dimension} score={result.dimensions[dimension]} />
@@ -112,7 +154,7 @@ export function ResultsScreen() {
       <div className="page-cta">
         <div>
           <p className="eyebrow">Next step</p>
-          <h2>Turn reflection into practical learning.</h2>
+          <h2>Your money journey starts here.</h2>
         </div>
         <Link className="button-link" to={routePaths.recommendations}>
           Continue to my learning path
@@ -121,13 +163,43 @@ export function ResultsScreen() {
       <button
         className="button-secondary retake-button"
         type="button"
-        onClick={() => {
-          resetAssessment();
-          navigate(routePaths.assessment);
-        }}
+        ref={retakeButtonRef}
+        aria-expanded={showRetakeConfirmation}
+        aria-controls="retake-confirmation"
+        onClick={() => setShowRetakeConfirmation(true)}
       >
-        Restart and clear saved answers
+        Retake Assessment
       </button>
+      {showRetakeConfirmation ? (
+        <section
+          className="retake-confirmation"
+          id="retake-confirmation"
+          role="alertdialog"
+          aria-labelledby="retake-confirmation-title"
+          aria-describedby="retake-confirmation-description"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") cancelRetake();
+          }}
+        >
+          <h2 id="retake-confirmation-title">Start a new assessment?</h2>
+          <p id="retake-confirmation-description">
+            Starting over will replace your saved assessment answers and result. Your Academy progress will stay saved.
+          </p>
+          <div className="retake-confirmation-actions">
+            <button className="button-secondary" type="button" ref={cancelButtonRef} onClick={cancelRetake}>Cancel</button>
+            <button
+              className="button-primary"
+              type="button"
+              onClick={() => {
+                resetAssessment();
+                navigate(routePaths.assessment, { replace: true });
+              }}
+            >
+              Start New Assessment
+            </button>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

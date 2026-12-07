@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 
 import { routePaths } from "../app/routePaths";
 import { LessonLayout, LessonSection } from "../components/academy/LessonLayout";
+import { LearningFlashcards } from "../components/academy/LearningFlashcards";
 import {
   retirementAccountComparisons,
+  retirementConcepts,
   retirementLessonSources,
   retirementScenarios,
 } from "../content/academy/retirementAccounts";
@@ -41,24 +43,7 @@ export function RetirementAccountsScreen() {
           A <strong>401(k)</strong> is offered through an employer. An <strong>IRA</strong>, or
           individual retirement account, is opened by an individual through a financial institution.
         </p>
-        <div className="definition-grid">
-          <article>
-            <h3>Traditional</h3>
-            <p>Generally shifts income tax later. The exact treatment depends on the account and a person's circumstances.</p>
-          </article>
-          <article>
-            <h3>Roth</h3>
-            <p>Generally uses money included in taxable income now, with tax-free qualified withdrawals later.</p>
-          </article>
-          <article>
-            <h3>Contribution</h3>
-            <p>Money an employee, individual, or employer adds to an account.</p>
-          </article>
-          <article>
-            <h3>Investment growth</h3>
-            <p>Change in value after money is invested. Growth can be positive or negative and is not guaranteed.</p>
-          </article>
-        </div>
+        <LearningFlashcards items={retirementConcepts} groupLabel="Retirement account concepts" />
         <p className="callout-note">
           Contributing and investing are two steps. Money can enter an account without being invested
           in the way its owner expects, so investment selections or plan defaults still matter.

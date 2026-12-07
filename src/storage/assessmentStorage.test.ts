@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { assessmentQuestions } from "../content/assessment/questions";
 import {
@@ -71,5 +71,18 @@ describe("assessment storage", () => {
     expect(loadAssessmentAnswers(blockedStorage)).toEqual({});
     expect(() => saveAssessmentAnswers({ SE1: -2 }, blockedStorage)).not.toThrow();
     expect(() => clearAssessmentAnswers(blockedStorage)).not.toThrow();
+  });
+
+  it("handles the localStorage getter itself being unavailable", () => {
+    const getter = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    try {
+      expect(loadAssessmentAnswers()).toEqual({});
+      expect(saveAssessmentAnswers({ SE1: -2 })).toBe(false);
+      expect(() => clearAssessmentAnswers()).not.toThrow();
+    } finally {
+      getter.mockRestore();
+    }
   });
 });

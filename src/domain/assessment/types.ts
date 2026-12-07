@@ -84,14 +84,20 @@ export interface PersonalityFamily {
   readonly description: string;
 }
 
+export interface PersonalityInsight {
+  readonly label: string;
+  readonly description: string;
+  readonly relatedLessonId?: string;
+}
+
 export interface PersonalityRecord {
   readonly code: PersonalityCode;
   readonly name: string;
   readonly family: PersonalityFamily;
   readonly description: string;
-  readonly strengths: readonly string[];
-  readonly blindSpots: readonly string[];
-  readonly growthSuggestions: readonly string[];
+  readonly strengths: readonly PersonalityInsight[];
+  readonly blindSpots: readonly PersonalityInsight[];
+  readonly growthSuggestions: readonly PersonalityInsight[];
 }
 
 export type QualitativeBand = "balanced" | "nearly-balanced" | "moderate-lean" | "stronger-lean";

@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 
 import { routePaths } from "../app/routePaths";
 import { KnowledgeCheck } from "../components/academy/KnowledgeCheck";
+import { GuidedLearningSlides } from "../components/academy/GuidedLearningSlides";
 import { LessonLayout, LessonSection } from "../components/academy/LessonLayout";
-import { moneyGoalDefaults, moneyGoalsSources, smartGoalTerms } from "../content/academy/moneyGoals";
+import { goalExampleComparison, moneyGoalDefaults, moneyGoalsSources, smartGoalSlides } from "../content/academy/moneyGoals";
 import { calculateMoneyGoal } from "../domain/academy/moneyGoal";
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -59,6 +60,7 @@ export function MoneyGoalsScreen() {
     <LessonLayout
       lessonId="money-goals"
       title="Your Money, Your Goals"
+      desktopTitleBreakAfter="Your Money,"
       introduction="Turn something meaningful into a flexible plan, then see how the amount, timeline, and unexpected changes affect the next step."
       sources={moneyGoalsSources}
       reviewedDate="November 28, 2026"
@@ -73,13 +75,7 @@ export function MoneyGoalsScreen() {
       </LessonSection>
 
       <LessonSection step={2} title="Turn “save more” into something you can examine." className="scenario-panel">
-        <div className="definition-grid">
-          {smartGoalTerms.map(([term, definition]) => <article key={term}><h3>{term}</h3><p>{definition}</p></article>)}
-        </div>
-        <div className="before-after-example">
-          <p><strong>Unclear:</strong> “I want to save more.”</p>
-          <p><strong>More specific:</strong> “I want to save $1,200 for a trip in 10 months.”</p>
-        </div>
+        <GuidedLearningSlides steps={smartGoalSlides} comparison={goalExampleComparison} />
       </LessonSection>
 
       <LessonSection step={3} title="Build and adjust a fictional goal." className="interactive-panel">

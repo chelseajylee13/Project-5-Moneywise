@@ -27,6 +27,7 @@ interface AssessmentContextValue {
   readonly answers: AnswerState;
   readonly result: AssessmentResult | null;
   readonly answeredCount: number;
+  readonly storageAvailable: boolean;
   readonly setAnswer: (questionId: QuestionId, value: ResponseValue) => void;
   readonly resetAssessment: () => void;
 }
@@ -35,9 +36,10 @@ const AssessmentContext = createContext<AssessmentContextValue | null>(null);
 
 export function AssessmentProvider({ children }: PropsWithChildren) {
   const [answers, setAnswers] = useState<AnswerState>(() => loadAssessmentAnswers());
+  const [storageAvailable, setStorageAvailable] = useState(true);
 
   useEffect(() => {
-    saveAssessmentAnswers(answers);
+    setStorageAvailable(saveAssessmentAnswers(answers));
   }, [answers]);
 
   const result = useMemo(() => {
@@ -53,6 +55,7 @@ export function AssessmentProvider({ children }: PropsWithChildren) {
       answers,
       result,
       answeredCount: Object.keys(answers).length,
+      storageAvailable,
       setAnswer: (questionId, response) => {
         setAnswers((current) => ({ ...current, [questionId]: response }));
       },
@@ -61,7 +64,7 @@ export function AssessmentProvider({ children }: PropsWithChildren) {
         setAnswers({});
       },
     }),
-    [answers, result],
+    [answers, result, storageAvailable],
   );
 
   return <AssessmentContext.Provider value={value}>{children}</AssessmentContext.Provider>;

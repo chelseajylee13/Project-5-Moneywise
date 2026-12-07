@@ -63,6 +63,7 @@ export function SavingMoneyScreen() {
     <LessonLayout
       lessonId="saving-money"
       title="Saving Money, Made Simple"
+      desktopTitleBreakAfter="Saving Money,"
       introduction="Learn practical ways to save on a limited or changing income, then build a fictional monthly plan that can flex with real life."
       sources={savingMoneySources}
       reviewedDate="November 28, 2026"
