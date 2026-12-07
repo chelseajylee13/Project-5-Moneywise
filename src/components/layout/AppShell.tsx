@@ -19,7 +19,11 @@ export function AppShell({ children }: PropsWithChildren) {
           <span>moneywise</span>
         </Link>
         <nav aria-label="Main navigation">
-          <Link to={result ? routePaths.results : routePaths.assessment} aria-current={inAssessment ? "page" : undefined}>Assessment</Link>
+          <Link
+            to={result ? routePaths.results : routePaths.assessment}
+            state={result ? { revealResult: true } : undefined}
+            aria-current={inAssessment ? "page" : undefined}
+          >Assessment</Link>
           <Link to={routePaths.academy} aria-current={inAcademy ? "page" : undefined}>Academy</Link>
         </nav>
       </header>

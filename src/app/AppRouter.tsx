@@ -12,6 +12,7 @@ import { NotFoundScreen } from "../screens/NotFoundScreen";
 import { RecommendationsScreen } from "../screens/RecommendationsScreen";
 import { ReflectionScreen } from "../screens/ReflectionScreen";
 import { ResultsScreen } from "../screens/ResultsScreen";
+import { SharedPersonalityScreen } from "../screens/SharedPersonalityScreen";
 import { RetirementAccountsScreen } from "../screens/RetirementAccountsScreen";
 import { SavingMoneyScreen } from "../screens/SavingMoneyScreen";
 import { AcademyProgressProvider } from "./AcademyProgressContext";
@@ -30,6 +31,7 @@ export function AppRouter() {
             <Route path={routePaths.home} element={<LandingScreen />} />
             <Route path="/assessment/:questionNumber" element={<AssessmentScreen />} />
             <Route path={routePaths.results} element={<ResultsScreen />} />
+            <Route path="/shared/:personalityCode" element={<SharedPersonalityScreen />} />
             <Route path={routePaths.recommendations} element={<RecommendationsScreen />} />
             <Route path={routePaths.academy} element={<AcademyScreen />} />
             <Route path={routePaths.firstPaycheck} element={<FirstPaycheckScreen />} />

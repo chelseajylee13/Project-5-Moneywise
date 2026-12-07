@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { createShareCard, shareCardFilename, type ShareProfile } from "./shareCard";
-import { publicLandingUrl } from "./shareLink";
-
-const landingUrl = publicLandingUrl(import.meta.env.VITE_PUBLIC_APP_URL);
+import { publicPersonalityUrl } from "./shareLink";
 
 export function ShareResultsDialog({ profile }: { readonly profile: ShareProfile }) {
+  const sharedUrl = publicPersonalityUrl(import.meta.env.VITE_PUBLIC_APP_URL, profile.code);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef(0);
@@ -69,8 +68,10 @@ export function ShareResultsDialog({ profile }: { readonly profile: ShareProfile
     if (!blob) return;
     const file = new File([blob], shareCardFilename(profile), { type: "image/png" });
     let canShareFile = false;
+    let canShareFileWithUrl = false;
     try {
       canShareFile = Boolean(typeof navigator.share === "function" && navigator.canShare?.({ files: [file] }));
+      canShareFileWithUrl = Boolean(canShareFile && sharedUrl && navigator.canShare?.({ files: [file], url: sharedUrl }));
     } catch {
       canShareFile = false;
     }
@@ -83,7 +84,7 @@ export function ShareResultsDialog({ profile }: { readonly profile: ShareProfile
         files: [file],
         title: "My Moneywise personality",
         text: "I discovered my Moneywise personality! What's yours?",
-        ...(landingUrl ? { url: landingUrl } : {}),
+        ...(canShareFileWithUrl && sharedUrl ? { url: sharedUrl } : {}),
       });
       setMessage("Your device opened its sharing options.");
     } catch (cause) {
@@ -93,10 +94,10 @@ export function ShareResultsDialog({ profile }: { readonly profile: ShareProfile
   }
 
   async function copyLink() {
-    if (!landingUrl) return;
+    if (!sharedUrl) return;
     try {
-      await navigator.clipboard.writeText(landingUrl);
-      setMessage("Assessment link copied.");
+      await navigator.clipboard.writeText(sharedUrl);
+      setMessage("Personality link copied.");
     } catch {
       setMessage("The link could not be copied. Please try again.");
     }
@@ -135,9 +136,9 @@ export function ShareResultsDialog({ profile }: { readonly profile: ShareProfile
         <div className="share-dialog-actions">
           <button className="button-primary" type="button" onClick={download} disabled={!blob}>Download Image</button>
           <button className="button-secondary" type="button" onClick={() => void share()} disabled={!blob}>Share</button>
-          <button className="button-secondary" type="button" onClick={() => void copyLink()} disabled={!landingUrl}>Copy Link</button>
+          <button className="button-secondary" type="button" onClick={() => void copyLink()} disabled={!sharedUrl}>Copy Link</button>
         </div>
-        {!landingUrl ? <p className="share-link-note">Copy Link will be available when a public app URL is configured.</p> : null}
+        {!sharedUrl ? <p className="share-link-note">Copy Link will be available when a verified public app URL is configured.</p> : null}
         {message ? <p className="share-status" role="status">{message}</p> : null}
       </dialog>
     </>

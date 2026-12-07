@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { personalityRecords } from "../../content/assessment/personalities";
 import { ShareResultsDialog } from "./ShareResultsDialog";
@@ -14,6 +14,7 @@ vi.mock("./shareCard", async (original) => ({
 const profile = { code: "EAFO" as const, personality: personalityRecords.EAFO };
 
 beforeEach(() => {
+  vi.stubEnv("VITE_PUBLIC_APP_URL", "");
   vi.clearAllMocks();
   generate.mockResolvedValue(new Blob(["image"], { type: "image/png" }));
   URL.createObjectURL = vi.fn(() => "blob:moneywise-preview");
@@ -29,6 +30,8 @@ beforeEach(() => {
     this.dispatchEvent(new Event("close"));
   };
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("share results dialog", () => {
   it("previews the generated PNG and restores trigger focus on close", async () => {
@@ -62,10 +65,44 @@ describe("share results dialog", () => {
     await user.click(screen.getByRole("button", { name: "Share My Results" }));
     await screen.findByRole("img");
     expect(screen.getByRole("button", { name: "Copy Link" })).toBeDisabled();
-    expect(screen.getByText(/available when a public app URL is configured/)).toBeInTheDocument();
+    expect(screen.getByText(/available when a verified public app URL is configured/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Share" }));
     expect(screen.getByRole("status")).toHaveTextContent("Use Download Image");
     expect(screen.getByRole("button", { name: "Download Image" })).toBeEnabled();
+  });
+
+  it("copies the public personality route and includes it with native sharing", async () => {
+    vi.stubEnv("VITE_PUBLIC_APP_URL", "https://chelseajylee13.github.io/Project-5-Moneywise/");
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: vi.fn(() => true) });
+    Object.defineProperty(navigator, "share", { configurable: true, value: share });
+    render(<ShareResultsDialog profile={profile} />);
+    await user.click(screen.getByRole("button", { name: "Share My Results" }));
+    await screen.findByRole("img");
+    await user.click(screen.getByRole("button", { name: "Copy Link" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("https://chelseajylee13.github.io/Project-5-Moneywise/#/shared/EAFO"));
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(share.mock.calls[0][0].url).toBe("https://chelseajylee13.github.io/Project-5-Moneywise/#/shared/EAFO");
+  });
+
+  it("keeps file sharing available when the browser cannot combine a file and URL", async () => {
+    vi.stubEnv("VITE_PUBLIC_APP_URL", "https://chelseajylee13.github.io/Project-5-Moneywise/");
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: vi.fn((data: ShareData) => !data.url),
+    });
+    Object.defineProperty(navigator, "share", { configurable: true, value: share });
+    const user = userEvent.setup();
+    render(<ShareResultsDialog profile={profile} />);
+    await user.click(screen.getByRole("button", { name: "Share My Results" }));
+    await screen.findByRole("img");
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(share.mock.calls[0][0].files[0]).toBeInstanceOf(File);
+    expect(share.mock.calls[0][0].url).toBeUndefined();
   });
 
   it("downloads the same preview PNG with the personality filename", async () => {

@@ -44,6 +44,10 @@ describe("ResultsScreen personality introduction", () => {
     expect(screen.getByRole("button", { name: "Share My Results" })).toBeInTheDocument();
 
     const characterCard = document.querySelector(".result-character") as HTMLElement;
+    const characterColumn = characterCard.closest(".result-character-column") as HTMLElement;
+    expect(characterColumn?.querySelector(".share-results-trigger"))
+      .toBe(screen.getByRole("button", { name: "Share My Results" }));
+    expect(characterColumn?.children[1]).toBe(screen.getByRole("button", { name: "Share My Results" }));
     expect(within(characterCard).getByText(code)).toBeInTheDocument();
     expect(within(characterCard).getByRole("img", { name: new RegExp(`Moneywise personality ${code}`) }))
       .toHaveAttribute("src", expect.stringContaining(code));

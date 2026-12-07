@@ -90,6 +90,7 @@ describe("Moneywise core journey", () => {
       screen.getByRole("heading", { name: "The Architect" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /3D illustration of The Architect, Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
+    expect(document.querySelectorAll(".character-card-reveal")).toHaveLength(1);
     expect(screen.getByText("SAPC", { selector: ".personality-code" })).toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(5);
     expect(
@@ -131,6 +132,7 @@ describe("Moneywise core journey", () => {
     render(<AppRouter />);
 
     expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
+    expect(document.querySelector(".character-card-reveal")).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
     await user.click(screen.getByRole("button", { name: "Retake Assessment" }));
     expect(screen.getByRole("alertdialog")).toHaveTextContent("replace your saved assessment answers and result");
@@ -153,6 +155,7 @@ describe("Moneywise core journey", () => {
 
     await user.click(screen.getByRole("link", { name: "Assessment" }));
     expect(window.location.hash).toBe("#/results");
+    expect(document.querySelector(".character-card-reveal")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Moneywise personality SAPC/ })).toHaveAttribute("src", expect.stringContaining("SAPC"));
     firstRender.unmount();
@@ -162,6 +165,7 @@ describe("Moneywise core journey", () => {
     expect(screen.getByRole("link", { name: "Discover My Type" })).toHaveAttribute("href", "#/results");
     await user.click(screen.getByRole("link", { name: "Discover My Type" }));
     expect(screen.getByRole("heading", { name: "The Architect" })).toBeInTheDocument();
+    expect(document.querySelector(".character-card-reveal")).not.toBeInTheDocument();
     expect(localStorage.getItem(assessmentStorageKey)).toContain("SE1");
   });
 
@@ -216,7 +220,37 @@ describe("Moneywise core journey", () => {
 
     expect(screen.queryByRole("heading", { name: "The Architect" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(document.querySelectorAll(".character-card-reveal")).toHaveLength(1);
+    expect(document.querySelector(".character-card-back img"))
+      .toHaveAttribute("src", expect.stringContaining("moneywise-logo.png"));
+    await user.click(screen.getByRole("link", { name: "Academy" }));
+    await user.click(screen.getByRole("link", { name: "Assessment" }));
+    expect(document.querySelector(".character-card-reveal")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(assessmentStorageKey) ?? "{}").answers).toHaveProperty("SE1");
+  });
+
+  it("replays only on explicit Assessment navigation, including from Results", async () => {
+    saveAssessmentAnswers(Object.fromEntries(
+      assessmentQuestions.map((question) => [question.id, question.responseOptions[0].value]),
+    ));
+    window.location.hash = "#/results";
+    const user = userEvent.setup();
+    render(<AppRouter />);
+    const initialCard = document.querySelector(".character-card-scene");
+    expect(initialCard).not.toHaveClass("character-card-reveal");
+
+    await user.click(screen.getByRole("link", { name: "Assessment" }));
+    const firstReveal = document.querySelector(".character-card-scene");
+    expect(firstReveal).toHaveClass("character-card-reveal");
+    expect(firstReveal).not.toBe(initialCard);
+
+    await user.click(screen.getByText("How was my result calculated?"));
+    expect(document.querySelector(".character-card-scene")).toBe(firstReveal);
+
+    await user.click(screen.getByRole("link", { name: "Assessment" }));
+    const secondReveal = document.querySelector(".character-card-scene");
+    expect(secondReveal).toHaveClass("character-card-reveal");
+    expect(secondReveal).not.toBe(firstReveal);
   });
 
   it("keeps the assessment usable and explains when browser storage cannot save", async () => {

@@ -3,6 +3,7 @@ export const routePaths = {
   assessment: "/assessment/1",
   assessmentQuestion: (questionNumber: number) => `/assessment/${questionNumber}`,
   results: "/results",
+  sharedPersonality: (code: string) => `/shared/${code}`,
   recommendations: "/recommendations",
   academy: "/academy",
   firstPaycheck: "/academy/first-paycheck",

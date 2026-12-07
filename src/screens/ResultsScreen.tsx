@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAssessment } from "../app/AssessmentContext";
 import { routePaths } from "../app/routePaths";
 import { lessonCatalog } from "../content/academy/lessons";
 import { TraitScale } from "../components/results/TraitScale";
-import { personalityImages } from "../components/results/personalityImages";
+import { PersonalityCharacterCard } from "../components/results/PersonalityCharacterCard";
 import { ShareResultsDialog } from "../components/results/ShareResultsDialog";
 import { dimensionIds } from "../domain/assessment";
 import type { PersonalityInsight } from "../domain/assessment/types";
@@ -37,6 +37,8 @@ function InsightList({ items }: { readonly items: readonly PersonalityInsight[] 
 export function ResultsScreen() {
   const { result, resetAssessment } = useAssessment();
   const navigate = useNavigate();
+  const location = useLocation();
+  const revealResult = Boolean((location.state as { revealResult?: boolean } | null)?.revealResult);
   const [showRetakeConfirmation, setShowRetakeConfirmation] = useState(false);
   const retakeButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -68,19 +70,12 @@ export function ResultsScreen() {
           <p className="eyebrow">Your Moneywise profile · {result.personality.family.name}</p>
           <h1 id="result-title">{result.personality.name}</h1>
         </div>
-        <figure className="result-character">
-          <p className="personality-code" aria-label={`Personality code ${result.code}`}>{result.code}</p>
-          <img
-            src={personalityImages[result.code]}
-            alt={`3D illustration of ${result.personality.name}, Moneywise personality ${result.code}.`}
-            decoding="async"
-            fetchPriority="high"
-          />
-          <figcaption>{result.personality.name}</figcaption>
-        </figure>
+        <div className="result-character-column">
+          <PersonalityCharacterCard key={location.key} code={result.code} personality={result.personality} reveal={revealResult} />
+          <ShareResultsDialog profile={result} />
+        </div>
         <div className="result-summary">
           <p className="lede">{result.personality.description}</p>
-          <ShareResultsDialog profile={result} />
           <p className="family-description">{result.personality.family.description}</p>
           <p className="result-boundary">
             This profile reflects your answers today. It is a self-reflection aid, not a diagnosis,

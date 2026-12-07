@@ -50,7 +50,11 @@ export function AssessmentScreen() {
       setErrorMessage("Choose a response before continuing.");
       return;
     }
-    navigate(isLast ? routePaths.results : routePaths.assessmentQuestion(index + 2));
+    if (isLast) {
+      navigate(routePaths.results, { state: { revealResult: true } });
+    } else {
+      navigate(routePaths.assessmentQuestion(index + 2));
+    }
   }
 
   return (

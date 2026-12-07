@@ -1,3 +1,7 @@
+import { isPersonalityCode } from "../../content/assessment/personalities";
+import { routePaths } from "../../app/routePaths";
+import type { PersonalityCode } from "../../domain/assessment/types";
+
 /** Return only a configured, public HTTPS landing URL; never infer one from localhost. */
 export function publicLandingUrl(configured: string | undefined): string | null {
   if (!configured) return null;
@@ -21,4 +25,13 @@ export function publicLandingUrl(configured: string | undefined): string | null 
   } catch {
     return null;
   }
+}
+
+/** Keep the deployment base path and share only the personality code in the hash route. */
+export function publicPersonalityUrl(configured: string | undefined, code: PersonalityCode): string | null {
+  const landing = publicLandingUrl(configured);
+  if (!landing || !isPersonalityCode(code)) return null;
+  const url = new URL(landing);
+  url.hash = `#${routePaths.sharedPersonality(code)}`;
+  return url.toString();
 }
