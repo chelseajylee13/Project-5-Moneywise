@@ -1,35 +1,35 @@
-<!-- DEVELOPER REVIEW REQUIRED. This is an Agent-prepared draft, not the approved PDF. Replace bracketed notes, confirm every claim and caption, then inspect every exported page. Aim for 4–8 pages with images. -->
+<!-- Final writing draft for review. Replace bracketed notes, confirm every claim and caption, then inspect every exported page. Aim for 6–8 pages with images. -->
 
 <img src="../src/assets/branding/moneywise-logo.png" alt="Moneywise compass-and-sprout logo" width="130" />
 
 # Moneywise
 
-**[DEVELOPER: your name]**  
+**Chelsea Lee**  
 AET 330T AI Explorations, Fall 2026  
 December 7, 2026
 
-Try it: **[DEVELOPER: insert the verified public URL or approved in-person location]**  
-Repository: **[DEVELOPER: confirm the GitHub repository URL and final branch]**
+Try it: **https://chelseajylee13.github.io/Project-5-Moneywise/**  
+Repository: **https://github.com/chelseajylee13/Project-5-Moneywise** (`main`)
 
 ![Moneywise personality characters gathered outdoors](../src/assets/landing/moneywise-personality-community.png)
 
-*The Developer-supplied group illustration introduces Moneywise's range of personality characters. [DEVELOPER: confirm artwork provenance and final caption.]*
+*The group illustration introduces the range of Moneywise personalities. [Confirm how this image was created and approve the caption.]*
 
 ## Overview
 
-Moneywise is an interactive financial education app for young adults ages 18–25, especially people beginning to make independent money decisions. A 20-question self-reflection assessment describes response patterns across four money preference dimensions and leads to one of 16 named profiles. Users can then explore suggested lessons or browse the full six-lesson Academy. The experience is educational: its types are not diagnoses or predictions, and its examples are not personalized financial advice.
+I created Moneywise for young adults ages 18–25 who are starting to make more of their own money decisions. I wanted the first step to feel inviting, so the app begins with a 20-question assessment that leads to one of 16 financial personality profiles. From there, users can explore suggested lessons or browse all six Academy lessons. The profiles are prompts for reflection, not diagnoses or predictions, and the lessons offer general education rather than personal financial advice.
 
 ## Goals
 
-The experience goal was to make everyday money topics approachable without assuming that someone already has a job, income, savings, or workplace benefits. A result should start a useful conversation about choices, then lead naturally to practical learning. The technical goal was a small, explainable static app: deterministic scoring, transparent recommendations, testable calculators, and browser-local progress, with no account or server holding financial data.
+My goal was to help people notice how they approach money and then give them a practical place to keep learning. I did not want the experience to assume that everyone has a job, savings, or workplace benefits. I wanted the results to feel personal while being honest about what the assessment can and cannot say. Every Academy lesson is open to everyone, regardless of their result.
 
-The approved pitch began with a 16-question assessment and a smaller Academy. The project later grew to 20 questions and six available lessons. Those expansions followed separate Developer decisions and did not change the original boundary that every lesson stays open to everyone. **[DEVELOPER: revise these goals in your own voice and note which mattered most to you.]**
+The first approved version proposed 16 questions and a smaller Academy. As I developed the app, I expanded the assessment to 20 questions and the Academy to six lessons so the journey could go further than a personality label. I kept the underlying approach explainable: the same answers produce the same result, recommendations follow documented rules, and lesson activities use fictional examples.
 
 ## Starting point and tech stack
 
-This was a new Project 5 application built from the course repository template. The app uses React and TypeScript for screen components and state, Vite for the static build, React Router's hash routing for navigable screens on static hosting, and CSS for the responsive visual system. Assessment questions, profiles, lessons, and source links live in structured content files. Scoring, lesson recommendations, and fictional financial calculations live in pure TypeScript modules so they can be tested without a browser. Vitest and Testing Library cover the core journey and interactions.
+I built Moneywise as a new application from the course repository template. React and TypeScript organize its screens and interactions, Vite packages it as a static website, and hash-based routes let people open individual lessons on static hosting. I kept the questions, profiles, and lesson copy separate from the rules that score answers or calculate fictional examples. That separation made the behavior easier to explain and test. CSS shapes the responsive layout, while Vitest and Testing Library check the main flows.
 
-The app does not generate financial advice with AI at runtime. The Developer's account of the AI-assisted process follows.
+AI helped me create the project, but the finished app does not generate financial advice with AI at runtime.
 
 ### AI Tools and Creative Process
 
@@ -45,11 +45,13 @@ Throughout the process, I made the creative and design decisions, while using AI
 
 ## Design
 
-The final visual direction uses a Buttercream background, Deep Forest green controls, sage and soft-gold accents, Red Hat Display headings, and Inter supporting text. Rounded cards, restrained motion, and generous but controlled spacing keep the assessment and lessons readable. The current compass-and-sprout logo appears in navigation and Academy; a wide group illustration introduces the landing page. Each profile has its own Developer-supplied character PNG, and each lesson has a matching illustration.
+I chose Buttercream and Deep Forest green to make the app feel calm, grounded, and welcoming. Sage and soft-gold accents add warmth without turning the lessons into a game. Red Hat Display gives the headings a clear voice, while Inter keeps longer explanations comfortable to read. Rounded cards and subtle motion support the content; they are not meant to compete with it.
 
-The central interaction moves from **landing → assessment → Results → suggested learning path → Academy**, while Academy is also available directly. Results show one personalized profile, strengths, blind spots, ways to stretch, and four dimension explanations. The share card uses the same profile and character in a portrait PNG. Responsive CSS adapts the main layouts for small screens, and controls include visible keyboard focus and reduced-motion rules. **[DEVELOPER: add a screenshot of Results and one Academy lesson; confirm the final design judgment after direct browser review.]**
+I gave each of the 16 personalities a distinct 3D character so a result could feel memorable, while keeping the written explanation grounded in the user's answers. The six lesson illustrations make each topic easier to recognize before reading. The compass-and-sprout logo connects the navigation and Academy, and the wide group artwork welcomes people on the landing page. Users can move from **landing → assessment → Results → learning path → Academy**, or open the Academy directly. [Add and caption a Results screenshot and an Academy lesson screenshot after final browser review.]
 
 ## How the system works
+
+Behind the visual experience, a small set of rules connects answers to learning. The app checks the 20 responses, calculates four dimension totals, and uses those totals to choose a profile and suggest lessons. The diagram shows that flow and where the two kinds of saved progress live.
 
 ```text
 20 typed question records ──► validated answers ──► pure scoring function
@@ -67,15 +69,15 @@ The central interaction moves from **landing → assessment → Results → sugg
 browser localStorage: versioned answers + separate completed lesson IDs
 ```
 
-Each of the four dimensions has five questions. Negative totals select the first pole, positive totals the second, and an exact zero uses a designated anchor response to produce the code letter. The Results display still calls a zero balanced. Assessment answers are validated before use and saved in this browser; the result is recomputed from them rather than stored separately. Academy completion saves only lesson IDs in a separate record. Calculator inputs stay on screen and are not saved. Sharing renders a 1080 × 1350 image locally from the current profile; it excludes answers and scores. This structure avoids a backend and keeps educational rules out of screen components.
+Each dimension has five questions. A negative total selects its first tendency, a positive total selects its second, and an exact tie uses a designated question to choose the code letter; the Results screen still describes that score as balanced. The browser saves validated answers and lesson completion separately, then recalculates the result from the answers when needed. Calculator inputs are temporary. The share feature creates a 1080 × 1350 image in the browser using the profile and character, without adding answers or scores.
 
 ## Process and key decisions
 
-1. **Choose a combined experience.** The initial ideation compared an assessment alone, an Academy alone, and a personality-guided Academy. The Developer chose the combined approach for a distinctive entry point connected to practical learning, while limiting the first milestone to one functional lesson.
-2. **Make the result explainable.** Four score dimensions and explicit anchor tie rules replaced an earlier nearest-prototype idea. Structured question data and a pure scorer made the 16 outcomes reproducible and allowed Results to show how the answer pattern produced a code.
-3. **Expand without a second lesson system.** Later milestones added Retirement Accounts and Compound Growth, then Saving Money, Money Goals, and Credit Cards. All six retain one Understand → See an Example → Interact → Reflect frame, while their activities and calculations remain lesson-specific.
-4. **Keep saved state small.** Versioned local answer storage made returning results possible. A separate Academy record tracks explicit lesson completion; calculator inputs and share images are not stored by Moneywise. This preserved a clear privacy boundary and avoided an account system.
-5. **Respond to Developer corrections.** In Phase 5, the Developer directed that SAPC and SAFO names match their character PNGs: The Architect and The Optimizer. The profile codes, descriptions, scoring, and character mappings stayed the same. **[DEVELOPER: confirm this is the Agent redirection you want to feature, or replace it with another documented correction.]**
+1. **Connect discovery to learning.** I considered building only an assessment or only a set of lessons. Combining them gave people a personal starting point and something useful to do after seeing a result. I kept the first working milestone small, with one complete lesson.
+2. **Expand the assessment carefully.** The assessment grew from 16 to 20 questions so each of the four dimensions had five. I kept scoring rules and tie-breaking explicit, allowing the Results screen to explain a code without suggesting that a balanced score is a strong preference.
+3. **Give the profiles identities.** I developed 16 named personalities and paired each code with its own 3D character. The characters make the profiles easier to remember, while the strengths, blind spots, and growth ideas keep the result useful rather than decorative.
+4. **Explain Results more clearly.** Feedback showed that the four letters and dimensions needed more explanation. I refined the assessment wording and Results presentation, while keeping the scoring rules separate from the visual design.
+5. **Make lessons active.** I expanded the Academy to six lessons under one Understand → See an Example → Interact → Reflect structure. Flashcards, guided slides, and fictional calculators give users ways to test an idea as they learn. Saved completion stays separate from assessment answers, and every lesson remains available without taking the assessment.
 
 ### Peer Feedback and Final Iterations
 
@@ -91,11 +93,11 @@ These changes helped me realize that creating an interactive experience isn't ju
 
 ## Testing and results
 
-On December 6, the full local suite passed **280 tests across 27 files**. TypeScript validation and the production Vite build also passed. Tests exercise the assessment's 20-question contract and all 16 codes, scoring and tie cases, route and saved-state behavior, recommendations, Academy activities and completion, and share-image mappings and fallbacks. The build emits the logo, landing art, 16 characters, and six lesson illustrations.
+On December 6, the full local suite passed **280 tests across 27 files**. TypeScript validation and the production build also passed. These checks cover the 20-question assessment, all 16 profiles, scoring ties, saved progress, recommendations, lesson activities, and share-image fallbacks. The build includes the logo, landing artwork, 16 character images, and six lesson illustrations.
 
-The Developer's account of peer feedback and resulting changes appears above. This evidence does not replace a final interactive browser pass. The latest share PNG has not been visually inspected, public hosting is not verified, and this preparation record contains no completed screen-reader test. **[DEVELOPER: add the final browser/device check results and any issue still open. Do not describe unperformed tests as passed.]**
+The feedback and changes I described above are part of my design process; I have not measured whether they improved learning outcomes. The latest downloaded share image, mobile layouts, and screen-reader experience still need final hands-on checks. On December 7, I published Moneywise through GitHub Pages and confirmed the public page and its linked JavaScript and CSS assets returned successfully. [Add actual final browser and device results here after checking them.]
 
-The app meets the core technical goal locally: a complete assessment-to-learning journey without a backend. Public availability, final visual review, and the submission artifact are the remaining delivery gates at this draft stage.
+Moneywise now offers a public path from self-reflection to practical lessons without requiring an account. I still need to confirm the finished experience in a browser before presenting it as a final result.
 
 ## Reflection
 
@@ -109,12 +111,12 @@ If I were to approach this project again, I would establish the visual design sy
 
 ## Credits and sources
 
-- **Original project direction and decisions:** the Developer. The approved Phase 1 pitch and later decisions are recorded in `pitch.md`, `research.md`, `spec.md`, `plan.md`, and Agent transcripts.
-- **AI-assisted implementation and writing:** ChatGPT supported ideation, requirements, educational copy refinement, and development prompts. OpenAI Codex supported React/TypeScript/Vite implementation, debugging, testing, and code organization. The Developer directed and reviewed both tools' output.
-- **Current creative assets:** The Developer used ChatGPT image generation to create the compass-and-sprout logo, 16 personality characters, and six Academy lesson illustrations, then reviewed and refined their style. The landing group illustration is Developer-supplied; **[DEVELOPER: confirm its creation method and any source/credit terms.]** The earlier geometric SVG logo is a historical Phase 1 asset. **[DEVELOPER: confirm final usage permissions and any required AI-art disclosure.]**
+- **Creative direction and decisions:** I chose the concept, audience, scope, writing direction, visual identity, and final design changes. The approved pitch and project decisions are recorded in `pitch.md`, `research.md`, `spec.md`, `plan.md`, and Agent transcripts.
+- **AI support:** I used ChatGPT for ideation, writing support, prompts, and image generation. I directed Codex's application development, debugging, and testing, and reviewed the results.
+- **Artwork:** I used ChatGPT image generation for the compass-and-sprout logo, 16 personality characters, and six Academy lesson illustrations, then refined them for a consistent style. [Confirm how the landing group illustration was made, its source terms, and any required AI-art disclosure.] The geometric SVG logo in the repository records an earlier Phase 1 direction.
 - **Fonts:** Inter by the Inter Project Authors and Red Hat Display by the Red Hat Project Authors, distributed through `@fontsource-variable/*`; installed license files identify SIL Open Font License 1.1.
-- **Code tools:** React, React DOM, React Router DOM, Vite, Vitest, jsdom, and Testing Library are recorded as MIT in installed package metadata; TypeScript is recorded as Apache-2.0 in the project research. Verify final package versions against `package-lock.json` before publication.
-- **Financial education references:** the linked IRS, CFPB, FDIC, SEC Investor.gov, OECD/INFE, and financial-behavior research entries in `research.md` support the educational framing. Moneywise paraphrases concepts and uses its own fictional examples and calculators. **[DEVELOPER: recheck time-sensitive sources and final citations before publication.]**
+- **Code tools:** React, React DOM, React Router DOM, Vite, Vitest, jsdom, and Testing Library are recorded as MIT in installed package metadata; TypeScript is recorded as Apache-2.0 in the project research. [Confirm final package versions against `package-lock.json` before publication.]
+- **Financial education references:** the linked IRS, CFPB, FDIC, SEC Investor.gov, OECD/INFE, and financial-behavior research entries in `research.md` informed the educational framing. Moneywise paraphrases concepts and uses fictional examples and its own calculators. [Recheck time-sensitive sources and final citations before publication.]
 
 ---
 
