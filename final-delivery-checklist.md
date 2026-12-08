@@ -1,5 +1,7 @@
 # Moneywise final delivery checklist — preparation record
 
+**December 7 update:** The Developer reports that the professor explicitly confirmed `debrief.md` is not required for Project 5. Skip that deliverable. The eight-page PDF now exists at `breakdown/breakdown.pdf`. Chelsea confirmed she created the landing group illustration with ChatGPT, and page 8 credits it accordingly. The final local verification passed 322 tests, TypeScript validation, and the production build. The public site and repository both returned HTTP 200, and the latest successful manual Pages run deployed application commit `26465ba61818d8ba88785233796bcca642e6c21c`. The remaining rows below preserve the original December 6 preparation record and must be read with this update.
+
 **Prepared December 6, 2026.** This file records evidence and pending checks; it is not proof of a public release. Project 5 is due December 7, 2026. `pitch.md` and the separate Phase 3 reconstruction worktree must stay untouched.
 
 ## Evidence already obtained
@@ -40,13 +42,13 @@ References for this preparation: [Vite relative base paths](https://vite.dev/gui
 
 - [ ] Developer reviews and approves the current `research.md`, `spec.md`, and `plan.md` addenda without altering dated history or `pitch.md`.
 - [ ] Developer confirms final usage/credit terms for the PNG artwork and the landing illustration's creation method. The Developer has confirmed ChatGPT image generation for the logo, 16 personality characters, and six Academy illustrations.
-- [ ] Professor-provided `debrief.md` is placed in the repository root, read in full, and completed using its actual questions. It was absent from the repository and other local project files in this preparation pass.
+- [x] `debrief.md` excluded from the Project 5 submission per the Developer's report of the professor's explicit confirmation.
 - [ ] Developer reviews and approves `breakdown/breakdown-draft.md` as a whole. The Reflection, Peer Feedback and Final Iterations, and AI Tools and Creative Process sections now contain the Developer's supplied text.
 - [ ] Capture the six screenshots named in the draft's PDF notes. Save selected images in `breakdown/`, add captions, export `breakdown/breakdown.pdf`, and inspect every page before calling it complete.
 - [ ] Run final `npm.cmd test`, `npx.cmd tsc -b --pretty false`, and `npm.cmd run build`; record results after all final edits.
 - [ ] Review `git status`, untracked assets, and `git diff`; ensure `pitch.md` has no diff and no secrets or unintended files will be committed. Confirm the Phase 3 reconstruction worktree is unchanged.
-- [ ] Obtain explicit approval for final commit and push. Commit the reviewed app, assets, documentation, PDF, and debrief; push the intended branch. The current working tree remains uncommitted.
+- [x] Developer approved the final commit and push in the final-submission request. Commit the reviewed app, assets, documentation, and PDF; push the intended branch.
 - [ ] Export the real Git history to `commit-log.txt` with full commit IDs, ISO dates, and complete messages. Commit and push the updated log. The log-writing commit cannot list its own ID within that same version of the file; note that boundary accurately.
-- [ ] On GitHub, select the pushed branch, choose **Code → Download ZIP**, inspect the archive for app sources, image assets, `breakdown/breakdown.pdf`, `debrief.md`, transcripts, and `commit-log.txt`, then submit it. Prior weekly ZIP submissions must be confirmed from course records, not inferred from Git history.
+- [ ] On GitHub, select the pushed branch, choose **Code → Download ZIP**, inspect the archive for app sources, image assets, `breakdown/breakdown.pdf`, transcripts, and `commit-log.txt`, then submit it. Prior weekly ZIP submissions must be confirmed from course records, not inferred from Git history.
 
 No commit, push, workflow dispatch, Pages settings change, or deployment occurred during this preparation pass.
